@@ -4341,6 +4341,17 @@
 
       <div class="setting-row">
         <div>
+          <div class="setting-title">Haptic Feedback</div>
+          <div class="setting-desc">Subtle Android vibration ticks for typing, drags, and wins</div>
+        </div>
+        <label class="switch">
+          <input id="toggle-haptics" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
           <div class="setting-title">Speedrun Timer</div>
           <div class="setting-desc">Show an optional per-round timer in the header</div>
         </div>
@@ -5181,6 +5192,7 @@
       const toggleDark = document.getElementById('toggle-dark');
       const toggleContrast = document.getElementById('toggle-contrast');
       const toggleSound = document.getElementById('toggle-sound');
+      const toggleHaptics = document.getElementById('toggle-haptics');
       const toggleTimer = document.getElementById('toggle-timer');
       const btnResetStats = document.getElementById('btn-reset-stats');
       const deckProgressEl = document.getElementById('deck-progress');
@@ -5259,7 +5271,33 @@
         }
       }
 
-      // ===== UPGRADE 6A: OPTIONAL SUBTLE WEB AUDIO SYNTH =====
+      // ===== UPGRADE 6A: OPTIONAL SUBTLE WEB AUDIO SYNTH & ANDROID HAPTICS =====
+      const Haptics = (() => {
+        function pulse(pattern) {
+          if (!state || !state.settings || !state.settings.hapticsEnabled) return;
+          try {
+            if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+              navigator.vibrate(pattern);
+            }
+          } catch (e) {}
+        }
+
+        return {
+          tap: () => pulse(10),
+          pick: () => pulse(14),
+          swap: () => pulse([12, 22, 14]),
+          del: () => pulse([18, 24, 10]),
+          invalid: () => pulse([28, 34, 28]),
+          flip: (evalState) => {
+            if (evalState === 'correct') pulse(16);
+            else if (evalState === 'present') pulse(10);
+          },
+          win: () => pulse([20, 40, 25, 40, 45]),
+          lose: () => pulse([48, 48, 65]),
+          swipe: () => pulse(12),
+        };
+      })();
+
       const SoundFX = (() => {
         let ctx = null;
 
@@ -5748,6 +5786,7 @@
 
         startTimerIfNeeded();
         SoundFX.click();
+        Haptics.tap();
 
         for (let c = 0; c < WORD_LEN; c++) {
           currentLetters[c] = lower[c];
@@ -6791,6 +6830,7 @@
             highContrast: false,
             hardMode: false,
             soundEnabled: false,
+            hapticsEnabled: true,
             timerEnabled: false,
             practiceMode: false,
           },
@@ -6845,6 +6885,7 @@
               highContrast: false,
               hardMode: false,
               soundEnabled: false,
+              hapticsEnabled: true,
               timerEnabled: false,
               practiceMode: false,
             },
@@ -7244,6 +7285,7 @@
         toggleContrast.checked = state.settings.highContrast;
         toggleHard.checked = state.settings.hardMode;
         toggleSound.checked = Boolean(state.settings.soundEnabled);
+        toggleHaptics.checked = state.settings.hapticsEnabled !== false;
         toggleTimer.checked = Boolean(state.settings.timerEnabled);
 
         const midGame = state.game.status === 'playing' && state.game.guesses.length > 0;
@@ -7379,6 +7421,7 @@
         renderHistoryViews();
         renderDictionaryList();
         SoundFX.del();
+        Haptics.del();
         showToast(`Took back ${removed.toUpperCase()}`, 1000);
       }
 
@@ -7696,6 +7739,7 @@
           if (dist < 6) return;
 
           dragState.started = true;
+          Haptics.pick();
           const refTile = tileGrid[0] && tileGrid[0][0] ? tileGrid[0][0] : null;
           const refRect = refTile ? refTile.getBoundingClientRect() : { width: 62, height: 62 };
           dragState.ghostW = Math.max(44, Math.min(92, Math.round(refRect.width)));
@@ -7769,6 +7813,7 @@
             currentLetters[d.fromCol] = prevTarget;
             activeCol = toCol;
             SoundFX.click();
+            Haptics.swap();
             renderCurrentRow();
             triggerTilePop(row, toCol);
             if (prevTarget) {
@@ -7779,12 +7824,14 @@
             activeCol = d.fromCol;
             tileGrid[row][d.fromCol].removeAttribute('data-animation');
             SoundFX.del();
+            Haptics.del();
             renderCurrentRow();
           }
         } else if (d.source === 'key' || d.source === 'past-tile') {
           if (toCol < 0) return;
           startTimerIfNeeded();
           SoundFX.click();
+          Haptics.swap();
           currentLetters[toCol] = d.letter;
           activeCol = toCol;
           renderCurrentRow();
@@ -7813,6 +7860,7 @@
 
         startTimerIfNeeded();
         SoundFX.click();
+        Haptics.tap();
 
         const col = activeCol;
         currentLetters[col] = letter;
@@ -7845,7 +7893,7 @@
           tileGrid[row][activeCol].removeAttribute('data-animation');
           changed = true;
         }
-        if (changed) SoundFX.del();
+        if (changed) { SoundFX.del(); Haptics.del(); }
         renderCurrentRow();
       }
 
@@ -7867,12 +7915,13 @@
           tileGrid[row][activeCol].removeAttribute('data-animation');
           changed = true;
         }
-        if (changed) SoundFX.del();
+        if (changed) { SoundFX.del(); Haptics.del(); }
         renderCurrentRow();
       }
 
       function shakeRow(row) {
         SoundFX.invalid();
+        Haptics.invalid();
         const rowEl = rowEls[row];
         rowEl.classList.remove('shake');
         void rowEl.offsetWidth;
@@ -8025,6 +8074,7 @@
               tile.dataset.state = tileEval;
               tile.dataset.animation = 'flip-out';
               SoundFX.flip(tileEval, c);
+              Haptics.flip(tileEval);
             }, 250);
           }, delay);
         }
@@ -8044,6 +8094,7 @@
             clearDictSearch();
             renderDictionaryList();
             SoundFX.win();
+            Haptics.win();
             showToast(state.game.isPractice ? 'Solved (Practice)' : PRAISE[row], 1600);
             for (let c = 0; c < WORD_LEN; c++) {
               setTimeout(() => {
@@ -8064,6 +8115,7 @@
             clearDictSearch();
             renderDictionaryList();
             SoundFX.lose();
+            Haptics.lose();
             showToast(state.game.secret.toUpperCase(), 1500);
             setTimeout(() => {
               isAnimating = false;
@@ -8154,6 +8206,7 @@
         renderHistoryViews();
         buildStartingPairsList(playedPairKey);
         SoundFX.lose();
+        Haptics.lose();
         openPostgameModal();
       }
 
@@ -9228,6 +9281,15 @@
         }
       });
 
+      toggleHaptics.addEventListener('change', () => {
+        state.settings.hapticsEnabled = toggleHaptics.checked;
+        saveState();
+        applySettingsToUI();
+        if (state.settings.hapticsEnabled) {
+          Haptics.tap();
+        }
+      });
+
       toggleTimer.addEventListener('change', () => {
         state.settings.timerEnabled = toggleTimer.checked;
         saveState();
@@ -9480,6 +9542,9 @@
           } else if ((s.lastDx < -threshold || (isQuickFlick && s.lastDx < 0)) && mobilePage < 2) {
             targetPage = mobilePage + 1;
           }
+        }
+        if (targetPage !== mobilePage) {
+          Haptics.swipe();
         }
         setMobilePage(targetPage, true);
       }
