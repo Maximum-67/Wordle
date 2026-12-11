@@ -1382,12 +1382,18 @@
       color: var(--fg);
     }
 
-    /* Floating 1s Hover Definition Tooltip for Dictionary & Practice Top 6 */
+    /* Floating 1s Hover / Mobile Long-Press Definition Tooltip for Dictionary & Practice Top 6 */
+    [data-dict-word] {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
     #dict-hover-tip {
       position: fixed;
       z-index: 1200;
       display: none;
-      max-width: 300px;
+      max-width: min(300px, calc(100vw - 20px));
       min-width: 190px;
       padding: 9px 11px;
       border-radius: 7px;
@@ -1397,6 +1403,10 @@
       box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
       pointer-events: none;
       animation: HintFadeIn 130ms ease-out;
+    }
+
+    #dict-hover-tip.touch-pinned {
+      pointer-events: auto;
     }
 
     #dict-hover-tip.visible {
@@ -4490,8 +4500,8 @@
                   <div class="stat-label">Played</div>
                 </div>
                 <div>
-                  <div class="stat-num" data-stat="ranked-winpct">0</div>
-                  <div class="stat-label">Win %</div>
+                  <div class="stat-num" data-stat="ranked-avg">—</div>
+                  <div class="stat-label">Avg</div>
                 </div>
                 <div>
                   <div class="stat-num" data-stat="ranked-streak">0</div>
@@ -4518,8 +4528,8 @@
                   <div class="stat-label">Played</div>
                 </div>
                 <div>
-                  <div class="stat-num" data-stat="practice-winpct">0</div>
-                  <div class="stat-label">Win %</div>
+                  <div class="stat-num" data-stat="practice-avg">—</div>
+                  <div class="stat-label">Avg</div>
                 </div>
                 <div>
                   <div class="stat-num" data-stat="practice-streak">0</div>
@@ -5584,7 +5594,7 @@
             nextPool.push(secret);
           }
 
-          const evalPool = pool.length > 500 ? pool.slice(0, 500) : pool;
+          const evalPool = pool.length > ANSWERS.length ? pool.slice(0, 500) : pool;
           if (solvedNow && !evalPool.includes(secret) && !ANSWERS_SET.has(secret)) {
             // Player solved a non-classic-solution NYT valid guess directly!
           }
@@ -6290,32 +6300,102 @@
         }
         hoverDefWord = null;
         hoverDefReqId += 1;
-        dictHoverTipEl.classList.remove('visible');
+        dictHoverTipEl.classList.remove('visible', 'touch-pinned');
         dictHoverTipEl.setAttribute('aria-hidden', 'true');
       }
 
-      function positionDictHoverTip(anchorEl) {
+      function positionDictHoverTip(anchorEl, isTouchPinned = false) {
         const rect = anchorEl.getBoundingClientRect();
         const tipW = dictHoverTipEl.offsetWidth || 260;
         const tipH = dictHoverTipEl.offsetHeight || 88;
         const margin = 10;
 
-        let left = rect.right + 10;
-        if (left + tipW > window.innerWidth - margin) {
-          left = Math.max(margin, rect.left - tipW - 10);
-        }
-        if (left + tipW > window.innerWidth - margin) {
-          left = Math.max(margin, window.innerWidth - tipW - margin);
-        }
+        let left;
+        let top;
 
-        let top = rect.top - 4;
-        if (top + tipH > window.innerHeight - margin) {
-          top = Math.max(margin, window.innerHeight - tipH - margin);
+        if (isTouchPinned || !isWideLayout()) {
+          left = rect.left + rect.width / 2 - tipW / 2;
+          if (left + tipW > window.innerWidth - margin) {
+            left = window.innerWidth - tipW - margin;
+          }
+          if (left < margin) left = margin;
+
+          if (rect.top - tipH - 12 >= margin) {
+            top = rect.top - tipH - 12;
+          } else if (rect.bottom + 12 + tipH <= window.innerHeight - margin) {
+            top = rect.bottom + 12;
+          } else {
+            top = Math.max(margin, window.innerHeight - tipH - margin);
+          }
+        } else {
+          left = rect.right + 10;
+          if (left + tipW > window.innerWidth - margin) {
+            left = Math.max(margin, rect.left - tipW - 10);
+          }
+          if (left + tipW > window.innerWidth - margin) {
+            left = Math.max(margin, window.innerWidth - tipW - margin);
+          }
+
+          top = rect.top - 4;
+          if (top + tipH > window.innerHeight - margin) {
+            top = Math.max(margin, window.innerHeight - tipH - margin);
+          }
+          if (top < margin) top = margin;
         }
-        if (top < margin) top = margin;
 
         dictHoverTipEl.style.left = Math.round(left) + 'px';
         dictHoverTipEl.style.top = Math.round(top) + 'px';
+      }
+
+      async function showDictHoverTipNow(anchorEl, word, isTouchPinned = false) {
+        hideDictHoverTip();
+        if (!anchorEl || !anchorEl.isConnected) return;
+        const lower = word.toLowerCase();
+        hoverDefWord = lower;
+        const myReqId = ++hoverDefReqId;
+
+        const isSol = ANSWERS_SET.has(lower);
+        hoverTipWordEl.textContent = lower.toUpperCase();
+        hoverTipBadgeEl.textContent = isSol ? 'Solution' : 'Guess';
+        hoverTipBadgeEl.className = 'hover-tip-badge ' + (isSol ? 'sol' : 'guess');
+        hoverTipPosEl.textContent = '';
+        hoverTipPhoneticEl.textContent = '';
+
+        const cached = defCache.get(lower);
+        if (cached && !cached.fallback) {
+          hoverTipDefEl.className = 'hover-tip-def';
+          renderDefinitionsInto(hoverTipDefEl, hoverTipPosEl, hoverTipPhoneticEl, cached);
+        } else if (cached && cached.fallback) {
+          hoverTipPosEl.textContent = '';
+          hoverTipPhoneticEl.textContent = '';
+          hoverTipDefEl.className = 'hover-tip-def muted';
+          hoverTipDefEl.textContent = cached.reason || 'No definition found in public dictionaries.';
+        } else {
+          hoverTipDefEl.className = 'hover-tip-def muted';
+          hoverTipDefEl.textContent = 'Loading definition...';
+        }
+
+        dictHoverTipEl.classList.add('visible');
+        dictHoverTipEl.classList.toggle('touch-pinned', Boolean(isTouchPinned));
+        dictHoverTipEl.setAttribute('aria-hidden', 'false');
+        positionDictHoverTip(anchorEl, isTouchPinned);
+
+        if (!cached) {
+          const info = await fetchDefinition(lower);
+          if (hoverDefWord !== lower || myReqId !== hoverDefReqId || !dictHoverTipEl.classList.contains('visible')) {
+            return;
+          }
+          if (info.fallback) {
+            hoverTipPosEl.textContent = '';
+            hoverTipPhoneticEl.textContent = '';
+            hoverTipDefEl.className = 'hover-tip-def muted';
+            hoverTipDefEl.textContent = info.reason || 'No definition found in public dictionaries.';
+          } else {
+            hoverTipDefEl.className = 'hover-tip-def';
+            renderDefinitionsInto(hoverTipDefEl, hoverTipPosEl, hoverTipPhoneticEl, info);
+          }
+          positionDictHoverTip(anchorEl, isTouchPinned);
+        }
       }
 
       function scheduleDictHoverTip(anchorEl, word) {
@@ -6327,52 +6407,11 @@
         hoverDefWord = lower;
         const myReqId = ++hoverDefReqId;
 
-        hoverDefTimer = setTimeout(async () => {
+        hoverDefTimer = setTimeout(() => {
           hoverDefTimer = null;
           if (hoverDefWord !== lower || myReqId !== hoverDefReqId) return;
           if (!anchorEl.isConnected) return;
-
-          const isSol = ANSWERS_SET.has(lower);
-          hoverTipWordEl.textContent = lower.toUpperCase();
-          hoverTipBadgeEl.textContent = isSol ? 'Solution' : 'Guess';
-          hoverTipBadgeEl.className = 'hover-tip-badge ' + (isSol ? 'sol' : 'guess');
-          hoverTipPosEl.textContent = '';
-          hoverTipPhoneticEl.textContent = '';
-
-          const cached = defCache.get(lower);
-          if (cached && !cached.fallback) {
-            hoverTipDefEl.className = 'hover-tip-def';
-            renderDefinitionsInto(hoverTipDefEl, hoverTipPosEl, hoverTipPhoneticEl, cached);
-          } else if (cached && cached.fallback) {
-            hoverTipPosEl.textContent = '';
-            hoverTipPhoneticEl.textContent = '';
-            hoverTipDefEl.className = 'hover-tip-def muted';
-            hoverTipDefEl.textContent = cached.reason || 'No definition found in public dictionaries.';
-          } else {
-            hoverTipDefEl.className = 'hover-tip-def muted';
-            hoverTipDefEl.textContent = 'Loading definition...';
-          }
-
-          dictHoverTipEl.classList.add('visible');
-          dictHoverTipEl.setAttribute('aria-hidden', 'false');
-          positionDictHoverTip(anchorEl);
-
-          if (!cached) {
-            const info = await fetchDefinition(lower);
-            if (hoverDefWord !== lower || myReqId !== hoverDefReqId || !dictHoverTipEl.classList.contains('visible')) {
-              return;
-            }
-            if (info.fallback) {
-              hoverTipPosEl.textContent = '';
-              hoverTipPhoneticEl.textContent = '';
-              hoverTipDefEl.className = 'hover-tip-def muted';
-              hoverTipDefEl.textContent = info.reason || 'No definition found in public dictionaries.';
-            } else {
-              hoverTipDefEl.className = 'hover-tip-def';
-              renderDefinitionsInto(hoverTipDefEl, hoverTipPosEl, hoverTipPhoneticEl, info);
-            }
-            positionDictHoverTip(anchorEl);
-          }
+          showDictHoverTipNow(anchorEl, lower, false);
         }, 1000);
       }
 
@@ -6462,7 +6501,7 @@
           }
         }
 
-        const evalPool = pool.length > 500 ? pool.slice(0, 500) : pool;
+        const evalPool = usedExtended && pool.length > 500 ? pool.slice(0, 500) : pool;
         const ranked = rankWordleBotCandidates(evalPool, guessesLeft, guessesSoFar, state.game.secret, hard);
         const maxShow = Math.min(6, ranked.length);
         const results = ranked.slice(0, maxShow);
@@ -6819,7 +6858,7 @@
       }
 
       function recordPairResult(guesses, won, secret) {
-        if (!isCurrentRoundRanked()) return null;
+        if (!isCurrentRoundRanked() && !state.game.isPractice) return null;
         if (!Array.isArray(guesses) || guesses.length < 2) return null;
         const g1 = guesses[0].toLowerCase();
         const g2 = guesses[1].toLowerCase();
@@ -8949,10 +8988,26 @@
         }
       }
 
+      let lastPastRowClick = { row: -1, ts: 0 };
+
       function handleTileClick(r, c) {
         if (suppressNextClick) return;
         if (isAnimating || state.game.status !== 'playing') return;
+        if (r < state.game.guesses.length) {
+          const now = Date.now();
+          if (lastPastRowClick.row === r && now - lastPastRowClick.ts <= 600) {
+            lastPastRowClick = { row: -1, ts: 0 };
+            const pastWord = state.game.guesses[r];
+            if (pastWord && pastWord.length === WORD_LEN) {
+              fillWordIntoCurrentRow(pastWord);
+            }
+          } else {
+            lastPastRowClick = { row: r, ts: now };
+          }
+          return;
+        }
         if (r !== state.game.guesses.length) return;
+        lastPastRowClick = { row: -1, ts: 0 };
         activeCol = c;
         renderCurrentRow();
       }
@@ -10109,11 +10164,18 @@
       // ===== STATS RENDERING (SIDE-BY-SIDE RANKED & PRACTICE, 7-BAR DISTRIBUTION: 1–6 + X) =====
       function renderSingleStatsColumn(bucketName, statsObj, isCurrentBucket) {
         const { played, won, currentStreak, maxStreak, distribution, lastWinRow } = statsObj;
-        const winPct = played > 0 ? Math.round((won / played) * 100) : 0;
+        let distWins = 0;
+        let weightedGuesses = 0;
+        for (let i = 0; i < 6; i++) {
+          const cnt = Math.max(0, Number(distribution[i]) || 0);
+          distWins += cnt;
+          weightedGuesses += (i + 1) * cnt;
+        }
+        const avgStr = distWins > 0 ? (weightedGuesses / distWins).toFixed(2) : '—';
         const losses = Math.max(0, played - won);
 
         document.querySelectorAll(`[data-stat="${bucketName}-played"]`).forEach((el) => (el.textContent = played));
-        document.querySelectorAll(`[data-stat="${bucketName}-winpct"]`).forEach((el) => (el.textContent = winPct));
+        document.querySelectorAll(`[data-stat="${bucketName}-avg"]`).forEach((el) => (el.textContent = avgStr));
         document.querySelectorAll(`[data-stat="${bucketName}-streak"]`).forEach((el) => (el.textContent = currentStreak));
         document.querySelectorAll(`[data-stat="${bucketName}-maxstreak"]`).forEach((el) => (el.textContent = maxStreak));
 
@@ -10380,10 +10442,71 @@
         }
       });
 
-      function wireDictWordContainer(container) {
+      function wireDictWordContainer(container, opts = {}) {
+        const singleClickSubmit = Boolean(opts.singleClickSubmit);
         let hoveredEl = null;
         let lastClickedWord = null;
         let lastClickTs = 0;
+        let longPressTimer = null;
+        let longPressState = null;
+
+        function cancelLongPress() {
+          if (longPressTimer !== null) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+          }
+          longPressState = null;
+        }
+
+        container.addEventListener('contextmenu', (e) => {
+          if (e.target.closest('[data-dict-word]')) {
+            e.preventDefault();
+          }
+        });
+
+        container.addEventListener('pointerdown', (e) => {
+          const item = e.target.closest('[data-dict-word]');
+          if (!item) return;
+          const isMobileOrTouch =
+            e.pointerType === 'touch' || e.pointerType === 'pen' || !isWideLayout();
+          if (!isMobileOrTouch) return;
+
+          cancelLongPress();
+          longPressState = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            item,
+            word: item.dataset.dictWord.toLowerCase(),
+          };
+
+          longPressTimer = setTimeout(() => {
+            longPressTimer = null;
+            if (!longPressState || !longPressState.item.isConnected) return;
+            const targetItem = longPressState.item;
+            const targetWord = longPressState.word;
+            longPressState = null;
+            suppressNextClick = true;
+            setTimeout(() => {
+              suppressNextClick = false;
+            }, 420);
+            Haptics.pick();
+            showDictHoverTipNow(targetItem, targetWord, true);
+          }, 450);
+        });
+
+        container.addEventListener('pointermove', (e) => {
+          if (!longPressState || e.pointerId !== longPressState.pointerId) return;
+          if (
+            Math.abs(e.clientX - longPressState.startX) > 10 ||
+            Math.abs(e.clientY - longPressState.startY) > 10
+          ) {
+            cancelLongPress();
+          }
+        });
+
+        container.addEventListener('pointerup', cancelLongPress);
+        container.addEventListener('pointercancel', cancelLongPress);
 
         container.addEventListener('click', (e) => {
           if (suppressNextClick) return;
@@ -10391,6 +10514,15 @@
           if (!item) return;
           e.stopPropagation();
           const word = item.dataset.dictWord.toLowerCase();
+
+          if (singleClickSubmit) {
+            if (!isAnimating && state && state.game.status === 'playing') {
+              fillWordIntoCurrentRow(word);
+              handleSubmit();
+            }
+            return;
+          }
+
           const now = Date.now();
           const isRapidDouble = word === lastClickedWord && now - lastClickTs <= 760;
 
@@ -10438,8 +10570,18 @@
 
       wireDictWordContainer(dictGridEl);
       wireDictWordContainer(botSuggListEl);
-      wireDictWordContainer(mobileTop2BotEl);
+      wireDictWordContainer(mobileTop2BotEl, { singleClickSubmit: true });
       wireDictWordContainer(pairsListEl);
+
+      document.addEventListener('pointerdown', (e) => {
+        if (dictHoverTipEl.classList.contains('touch-pinned') && !dictHoverTipEl.contains(e.target)) {
+          hideDictHoverTip();
+        }
+      });
+
+      pairsListEl.addEventListener('scroll', () => {
+        hideDictHoverTip();
+      });
 
       freqTabBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
