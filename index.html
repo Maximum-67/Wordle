@@ -7597,7 +7597,7 @@
         if (row >= MAX_ROWS) return -1;
 
         const rowRect = rowEls[row].getBoundingClientRect();
-        if (clientY < rowRect.top - 22 || clientY > rowRect.bottom + 22) {
+        if (clientY < rowRect.top - 6 || clientY > rowRect.bottom + 6) {
           return -1;
         }
         if (clientX < rowRect.left - 14 || clientX > rowRect.right + 14) {
@@ -7723,7 +7723,7 @@
 
         const row = state && state.game ? state.game.guesses.length : -1;
         const nextCol = findActiveRowColAt(e.clientX, e.clientY);
-        const willDelete = dragState.source === 'tile' && nextCol < 0 && !isInsideBoard(e.clientX, e.clientY);
+        const willDelete = dragState.source === 'tile' && nextCol < 0;
         dragGhostEl.classList.toggle('drag-delete', willDelete);
 
         if (nextCol !== dragState.hoverCol) {
@@ -7774,7 +7774,7 @@
             if (prevTarget) {
               triggerTilePop(row, d.fromCol);
             }
-          } else if (!isInsideBoard(clientX, clientY)) {
+          } else {
             currentLetters[d.fromCol] = '';
             activeCol = d.fromCol;
             tileGrid[row][d.fromCol].removeAttribute('data-animation');
