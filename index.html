@@ -3235,10 +3235,51 @@
       to { opacity: 1; }
     }
 
-    .modal.modal-postgame {
+    .postgame-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      width: 100%;
       max-width: 540px;
-      padding: 22px 26px 24px;
+      max-height: 92dvh;
       animation: PostgamePop 340ms cubic-bezier(0.22, 1.22, 0.36, 1);
+    }
+
+    .modal.modal-postgame {
+      max-width: none;
+      width: 100%;
+      max-height: none;
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px 24px 20px;
+      animation: none;
+    }
+
+    .postgame-next-dock {
+      flex-shrink: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .postgame-next-btn {
+      width: 100%;
+      height: 50px;
+      border-radius: 8px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    .postgame-next-dock .enter-hint {
+      margin-top: 0;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+
+    body.touch-device .postgame-next-dock .enter-hint {
+      display: none;
     }
 
     @keyframes PostgamePop {
@@ -4080,66 +4121,58 @@
 
   <!-- ANIMATED POST-GAME POP-UP MODAL (Definition + WordleBot Analysis) -->
   <div id="modal-postgame" class="modal-overlay postgame-overlay" role="dialog" aria-modal="true" aria-label="Round Summary">
-    <div class="modal modal-postgame">
-      <button class="modal-close" data-close="modal-postgame" aria-label="Close">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
+    <div class="postgame-stack">
+      <div class="modal modal-postgame">
+        <button class="modal-close" data-close="modal-postgame" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
 
-      <div id="postgame-banner" class="postgame-banner">
-        <h2 id="postgame-headline" class="postgame-headline">Round Complete</h2>
-        <div id="postgame-sub" class="postgame-sub"></div>
-        <div id="postgame-mini-grid" class="postgame-mini-grid"></div>
+        <div id="postgame-banner" class="postgame-banner">
+          <h2 id="postgame-headline" class="postgame-headline">Round Complete</h2>
+          <div id="postgame-sub" class="postgame-sub"></div>
+          <div id="postgame-mini-grid" class="postgame-mini-grid"></div>
+        </div>
+
+        <div class="postgame-modal-body">
+          <div class="answer-card visible" data-answer-card>
+            <div class="answer-header">
+              <div class="answer-word-group">
+                <span class="answer-word" data-answer-word></span>
+                <span class="answer-pos" data-answer-pos></span>
+                <span class="answer-phonetic" data-answer-phonetic></span>
+              </div>
+            </div>
+            <p class="answer-def muted" data-answer-def></p>
+            <div class="answer-links">
+              <a data-link-mw href="#" target="_blank" rel="noopener noreferrer">Merriam-Webster &#8599;</a>
+              <a data-link-wikt href="#" target="_blank" rel="noopener noreferrer">Wiktionary &#8599;</a>
+            </div>
+          </div>
+
+          <div class="analysis-card" data-analysis-card>
+            <div class="analysis-header">
+              <span class="analysis-title">WordleBot Analysis</span>
+              <div class="analysis-badges">
+                <span class="skill-pill" data-analysis-skill></span>
+              </div>
+            </div>
+            <div class="analysis-flow" data-analysis-flow></div>
+            <div class="analysis-steps" data-analysis-steps></div>
+          </div>
+        </div>
       </div>
 
-      <div class="postgame-modal-body">
-        <div class="answer-card visible" data-answer-card>
-          <div class="answer-header">
-            <div class="answer-word-group">
-              <span class="answer-word" data-answer-word></span>
-              <span class="answer-pos" data-answer-pos></span>
-              <span class="answer-phonetic" data-answer-phonetic></span>
-            </div>
-          </div>
-          <p class="answer-def muted" data-answer-def></p>
-          <div class="answer-links">
-            <a data-link-mw href="#" target="_blank" rel="noopener noreferrer">Merriam-Webster &#8599;</a>
-            <a data-link-wikt href="#" target="_blank" rel="noopener noreferrer">Wiktionary &#8599;</a>
-          </div>
-        </div>
-
-        <div class="analysis-card" data-analysis-card>
-          <div class="analysis-header">
-            <span class="analysis-title">WordleBot Analysis</span>
-            <div class="analysis-badges">
-              <span class="skill-pill" data-analysis-skill></span>
-            </div>
-          </div>
-          <div class="analysis-flow" data-analysis-flow></div>
-          <div class="analysis-steps" data-analysis-steps></div>
-        </div>
-
-        <div class="stats-actions visible" data-stats-actions>
-          <button class="btn-secondary" data-action-share>
-            Share
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"></circle>
-              <circle cx="6" cy="12" r="3"></circle>
-              <circle cx="18" cy="19" r="3"></circle>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-            </svg>
-          </button>
-          <button class="btn-primary" data-action-next>
-            Next Word
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </button>
-        </div>
+      <div class="postgame-next-dock">
+        <button class="btn-primary postgame-next-btn" data-action-next>
+          Next Word
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
         <div class="enter-hint visible" data-enter-hint>Press Enter for next word</div>
       </div>
     </div>
