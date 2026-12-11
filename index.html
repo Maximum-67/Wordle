@@ -2018,19 +2018,19 @@
     }
 
     .tile[data-animation="pop"] {
-      animation: PopIn 100ms;
+      animation: PopIn 50ms;
     }
 
     .tile[data-animation="flip-in"] {
-      animation: FlipIn 250ms ease-in forwards;
+      animation: FlipIn 125ms ease-in forwards;
     }
 
     .tile[data-animation="flip-out"] {
-      animation: FlipOut 250ms ease-in forwards;
+      animation: FlipOut 125ms ease-in forwards;
     }
 
     .tile[data-animation="bounce"] {
-      animation: Bounce 1000ms;
+      animation: Bounce 500ms;
     }
 
     body.auto-fast .tile[data-animation="pop"] {
@@ -5459,7 +5459,26 @@
         };
       }
 
-      // Unified WordleBot ranker used by BOTH Practice Mode Top 8 AND Post-Game Analysis
+      // Shared exact LRU cache across Practice Top-6 AND Post-Game analyzeGame (eliminates duplicate solves on mobile)
+      const botRankCache = new Map();
+      const BOT_RANK_CACHE_MAX = 64;
+
+      function hashWordPool(pool) {
+        let h1 = 2166136261;
+        let h2 = 0x811c9dc5;
+        for (let i = 0; i < pool.length; i++) {
+          const w = pool[i];
+          for (let c = 0; c < w.length; c++) {
+            const ch = w.charCodeAt(c);
+            h1 ^= ch;
+            h1 = Math.imul(h1, 16777619);
+            h2 = Math.imul(h2 ^ (ch + i), 2246822519);
+          }
+        }
+        return `${pool.length}:${h1 >>> 0}:${h2 >>> 0}`;
+      }
+
+      // Unified WordleBot ranker used by BOTH Practice Mode Top 6 AND Post-Game Analysis
       function rankWordleBotCandidates(pool, guessesLeft, prevGuesses, secret, hardMode, extraWord = null) {
         const N = pool.length;
         if (N === 0) return [];
@@ -5495,6 +5514,32 @@
           return list;
         }
 
+        // Check exact pool cache (non-Hard Mode depends purely on pool + guessesLeft; Hard Mode includes prevGuesses)
+        const rankCacheKey =
+          (hardMode ? `H:${prevGuesses.join(',')}|` : 'N:') +
+          `${hashWordPool(pool)}|${guessesLeft}`;
+        const cachedTop = botRankCache.get(rankCacheKey);
+        if (cachedTop) {
+          if (!extraWord || cachedTop.some((r) => r.word === extraWord)) {
+            return cachedTop;
+          }
+          const allowExactForExtra = N <= 45 && guessesLeft >= 3;
+          const extraEval = evaluateBotCandidate(extraWord, pool, poolSet, guessesLeft, hardMode, allowExactForExtra, memo);
+          const merged = cachedTop.concat([extraEval]);
+          merged.sort(compareBotCandidates);
+          return merged;
+        }
+
+        const storeCache = (scoredList) => {
+          const topSlice = scoredList.slice(0, 12);
+          if (botRankCache.size >= BOT_RANK_CACHE_MAX) {
+            const firstKey = botRankCache.keys().next().value;
+            botRankCache.delete(firstKey);
+          }
+          botRankCache.set(rankCacheKey, topSlice);
+          return scoredList;
+        };
+
         // Fast Turn-1 exact path for full 2,309 pool with 6 guesses left
         if (prevGuesses.length === 0 && N === ANSWERS.length && guessesLeft === MAX_ROWS) {
           const topList = ['tarse', 'soare', 'roate', 'raise', 'slate', 'crate', 'trace', 'crane'];
@@ -5504,7 +5549,7 @@
             evaluateBotCandidate(w, pool, poolSet, guessesLeft, hardMode, false, memo)
           );
           evaluated.sort(compareBotCandidates);
-          return evaluated;
+          return storeCache(evaluated);
         }
 
         // Build candidate universe
@@ -5560,14 +5605,14 @@
           };
           if (extraWord) addF(extraWord);
           for (let i = 0; i < N; i++) addF(pool[i]);
-          const extLimit = Math.min(65, externals.length);
+          const extLimit = Math.min(autoPlayActive && !isWideLayout() ? 35 : 65, externals.length);
           for (let i = 0; i < extLimit; i++) addF(externals[i].w);
 
           const scored = finalists.map((w) =>
             evaluateBotCandidate(w, pool, poolSet, guessesLeft, hardMode, true, memo)
           );
           scored.sort(compareBotCandidates);
-          return scored;
+          return storeCache(scored);
         }
 
         // Exact for guessesLeft === 2 (any N!) and calibrated expected-turns for N > 45
@@ -5575,7 +5620,7 @@
           evaluateBotCandidate(w, pool, poolSet, guessesLeft, hardMode, false, memo)
         );
         scored.sort(compareBotCandidates);
-        return scored;
+        return storeCache(scored);
       }
 
       function collectExtendedMatchingPool(prevGuesses, secret) {
@@ -5869,8 +5914,24 @@
 
       let mobilePage = 1; // 0 = Left (Freq/Dict), 1 = Center (Board), 2 = Right (Stats/Pairs)
       let currentChromeMode = null;
+      let dictRenderDeferred = false;
+      let rightSidebarDeferred = false;
+
+      function flushDeferredOffscreenViews() {
+        if (dictRenderDeferred) {
+          dictRenderDeferred = false;
+          renderDictionaryList();
+        }
+        if (rightSidebarDeferred) {
+          rightSidebarDeferred = false;
+          renderAllStatsViews();
+          renderHistoryViews();
+          buildStartingPairsList();
+        }
+      }
 
       function setMobilePage(page, animate = true) {
+        const prevPage = mobilePage;
         mobilePage = Math.max(0, Math.min(2, page));
         if (workspaceEl && workspaceEl.scrollLeft !== 0) {
           workspaceEl.scrollLeft = 0;
@@ -5882,11 +5943,22 @@
             void workspaceTrackEl.offsetWidth;
             workspaceTrackEl.classList.remove('swiping');
           }
-          if (mobilePage === 0 && leftPanelMode === 'dict') {
-            fillDictViewport();
+          if (mobilePage === 0) {
+            if (dictRenderDeferred) {
+              dictRenderDeferred = false;
+              renderDictionaryList();
+            } else if (leftPanelMode === 'dict') {
+              fillDictViewport();
+            }
           }
-          if (mobilePage === 1) {
+          if (mobilePage === 1 && prevPage !== 1) {
             resizeBoard();
+          }
+          if (mobilePage === 2 && rightSidebarDeferred) {
+            rightSidebarDeferred = false;
+            renderAllStatsViews();
+            renderHistoryViews();
+            buildStartingPairsList();
           }
         }
       }
@@ -6037,6 +6109,8 @@
           autoPlayActive = false;
           clearAutoStepTimer();
           updateAutoButtonUI();
+          saveState();
+          flushDeferredOffscreenViews();
           if (!silent) showToast('Auto Practice OFF', 1000);
         }
       }
@@ -6725,6 +6799,9 @@
 
         const wasVisible = mobileTop2BotEl.classList.contains('visible');
         if (!show) {
+          if (autoPlayActive && wasVisible) {
+            return;
+          }
           mobileTop2BotEl.classList.remove('visible');
           mobileTop2BotEl.innerHTML = '';
           if (wasVisible) resizeBoard();
@@ -6830,6 +6907,9 @@
           state.game.status === 'playing';
 
         const wasVisible = practiceRemPillEl.classList.contains('visible');
+        if (!show && autoPlayActive && wasVisible) {
+          return;
+        }
         practiceRemPillEl.classList.toggle('visible', show);
 
         if (show) {
@@ -6913,6 +6993,12 @@
         });
 
         if (leftPanelMode !== 'dict') return;
+
+        if (autoPlayActive && !isWideLayout() && mobilePage !== 0) {
+          dictRenderDeferred = true;
+          return;
+        }
+        dictRenderDeferred = false;
 
         renderPracticeBotBox();
 
@@ -8896,9 +8982,14 @@
         updateHintButtonUI();
         updateTakeBackButtonUI();
         renderCurrentRow();
-        renderAllStatsViews();
-        renderHistoryViews();
-        buildStartingPairsList();
+        if (autoPlayActive && !isWideLayout() && mobilePage !== 2) {
+          rightSidebarDeferred = true;
+        } else {
+          rightSidebarDeferred = false;
+          renderAllStatsViews();
+          renderHistoryViews();
+          buildStartingPairsList();
+        }
         renderDictionaryList();
 
         if (state.game.status === 'playing' && state.game.timerRunning) {
@@ -9420,15 +9511,16 @@
           recordHistoryEntry(false, analysis);
         }
 
-        saveState();
+        if (!autoPlayActive || won || lost) {
+          saveState();
+        }
         applySettingsToUI();
 
-        const speedDiv = autoPlayActive ? 10 : 1;
-        const flipStagger = Math.round(300 / speedDiv);
-        const flipHalf = Math.round(250 / speedDiv);
-        const bounceStagger = Math.round(100 / speedDiv);
-        const winEndDelay = Math.round(1250 / speedDiv);
-        const lossEndDelay = Math.round(1150 / speedDiv);
+        const flipStagger = autoPlayActive ? 30 : 150;
+        const flipHalf = autoPlayActive ? 25 : 125;
+        const bounceStagger = autoPlayActive ? 10 : 50;
+        const winEndDelay = autoPlayActive ? 125 : 625;
+        const lossEndDelay = autoPlayActive ? 115 : 575;
 
         for (let c = 0; c < WORD_LEN; c++) {
           const tile = tileGrid[row][c];
@@ -9452,14 +9544,12 @@
           applyKeyboardFromGuesses(state.game.guesses);
           updateHeaderActionButton();
           updateHintButtonUI();
-          if (state.settings.practiceMode || state.game.isPractice) {
+          if (won || lost || state.settings.practiceMode || state.game.isPractice) {
             clearDictSearch();
             renderDictionaryList();
           }
 
           if (won) {
-            clearDictSearch();
-            renderDictionaryList();
             SoundFX.win();
             Haptics.win();
             const winMsg =
@@ -9483,9 +9573,14 @@
               hideHintBanner();
               updatePracticeRemainingPill();
               updateTakeBackButtonUI();
-              renderAllStatsViews();
-              renderHistoryViews();
-              buildStartingPairsList(playedPairKey);
+              if (autoPlayActive && !isWideLayout() && mobilePage !== 2) {
+                rightSidebarDeferred = true;
+              } else {
+                rightSidebarDeferred = false;
+                renderAllStatsViews();
+                renderHistoryViews();
+                buildStartingPairsList(playedPairKey);
+              }
               if (autoPlayActive) {
                 if (mode === 'custom') {
                   setAutoPlay(false, true);
@@ -9498,8 +9593,6 @@
               }
             }, winEndDelay);
           } else if (lost) {
-            clearDictSearch();
-            renderDictionaryList();
             SoundFX.lose();
             Haptics.lose();
             if (!autoPlayActive) {
@@ -9510,9 +9603,14 @@
               hideHintBanner();
               updatePracticeRemainingPill();
               updateTakeBackButtonUI();
-              renderAllStatsViews();
-              renderHistoryViews();
-              buildStartingPairsList(playedPairKey);
+              if (autoPlayActive && !isWideLayout() && mobilePage !== 2) {
+                rightSidebarDeferred = true;
+              } else {
+                rightSidebarDeferred = false;
+                renderAllStatsViews();
+                renderHistoryViews();
+                buildStartingPairsList(playedPairKey);
+              }
               if (autoPlayActive) {
                 if (mode === 'custom') {
                   setAutoPlay(false, true);
@@ -9529,7 +9627,7 @@
             updateTakeBackButtonUI();
             renderCurrentRow();
             if (autoPlayActive) {
-              scheduleAutoStep(60);
+              scheduleAutoStep(50);
             }
           }
         }, flipDoneMs);
