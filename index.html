@@ -460,10 +460,14 @@
     .mobile-subbar-center {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
       flex: 1 1 auto;
       min-width: 0;
       overflow: hidden;
+    }
+
+    #mobile-subbar-right:not(:has(.visible)) {
+      display: none;
     }
 
     /* Mobile Top-2 WordleBot Quick Picks above the board */
@@ -3679,6 +3683,29 @@
       cursor: not-allowed;
     }
 
+    .btn-install-outline {
+      background: color-mix(in srgb, var(--correct) 16%, transparent);
+      border: 1px solid var(--correct);
+      color: var(--correct);
+      border-radius: 4px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn-install-outline:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--correct) 28%, transparent);
+    }
+
+    .btn-install-outline:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
     .btn-danger-outline {
       background: transparent;
       border: 1px solid var(--danger);
@@ -4361,6 +4388,14 @@
           <input id="toggle-timer" type="checkbox" />
           <span class="slider"></span>
         </label>
+      </div>
+
+      <div id="setting-install-row" class="setting-row">
+        <div>
+          <div class="setting-title">Install App</div>
+          <div id="install-app-desc" class="setting-desc">Add Infinite Wordle to your home screen for full-screen &amp; offline play</div>
+        </div>
+        <button id="btn-install-app" class="btn-install-outline" type="button">Install</button>
       </div>
 
       <div class="setting-row">
@@ -5196,6 +5231,8 @@
       const toggleSound = document.getElementById('toggle-sound');
       const toggleHaptics = document.getElementById('toggle-haptics');
       const toggleTimer = document.getElementById('toggle-timer');
+      const btnInstallApp = document.getElementById('btn-install-app');
+      const installAppDescEl = document.getElementById('install-app-desc');
       const btnResetStats = document.getElementById('btn-reset-stats');
       const deckProgressEl = document.getElementById('deck-progress');
 
@@ -9302,6 +9339,80 @@
         }
       });
 
+      // ===== PWA INSTALL PROMPT HANDLER =====
+      let deferredInstallPrompt = null;
+
+      function isStandalonePWA() {
+        return (
+          (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function updateInstallAppUI() {
+        if (!btnInstallApp || !installAppDescEl) return;
+        if (isStandalonePWA()) {
+          btnInstallApp.textContent = 'Installed';
+          btnInstallApp.disabled = true;
+          installAppDescEl.textContent = 'Running as a standalone installed app.';
+        } else if (deferredInstallPrompt) {
+          btnInstallApp.textContent = 'Install';
+          btnInstallApp.disabled = false;
+          installAppDescEl.textContent = 'Install Infinite Wordle as a standalone offline app on your device.';
+        } else if (location.protocol === 'file:') {
+          btnInstallApp.textContent = 'How?';
+          btnInstallApp.disabled = false;
+          installAppDescEl.textContent = 'Open the hosted HTTPS URL (GitHub Pages) in Chrome to install as an app.';
+        } else {
+          btnInstallApp.textContent = 'Install';
+          btnInstallApp.disabled = false;
+          installAppDescEl.textContent = 'Add to Home Screen via browser menu (⋮ → Install app / Add to Home screen).';
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateInstallAppUI();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        updateInstallAppUI();
+        showToast('Infinite Wordle installed!', 1800);
+      });
+
+      if (btnInstallApp) {
+        btnInstallApp.addEventListener('click', async () => {
+          btnInstallApp.blur();
+          if (isStandalonePWA()) return;
+          if (deferredInstallPrompt) {
+            try {
+              deferredInstallPrompt.prompt();
+              const choice = await deferredInstallPrompt.userChoice;
+              deferredInstallPrompt = null;
+              updateInstallAppUI();
+              if (choice && choice.outcome === 'accepted') {
+                showToast('Installing app...', 1600);
+              }
+            } catch (err) {
+              deferredInstallPrompt = null;
+              updateInstallAppUI();
+            }
+          } else if (location.protocol === 'file:') {
+            showToast('Open your GitHub Pages HTTPS link in Chrome to install', 2600);
+          } else {
+            const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+            showToast(
+              isIOS
+                ? 'Tap Safari Share button → "Add to Home Screen"'
+                : 'Open Chrome menu (⋮) → "Install app" or "Add to Home screen"',
+              3000
+            );
+          }
+        });
+      }
+
       btnResetStats.addEventListener('click', () => {
         openConfirmModal(
           'Reset Statistics?',
@@ -9577,6 +9688,7 @@
       syncResponsiveChrome();
       renderFullBoardFromState();
       resizeBoard();
+      updateInstallAppUI();
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
