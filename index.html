@@ -335,6 +335,28 @@
       background: var(--correct);
     }
 
+    .action-pill.auto-pill {
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .action-pill.auto-pill.auto-on {
+      background: var(--freq-orange);
+      border-color: var(--freq-orange);
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(245, 130, 49, 0.32);
+      animation: AutoPulse 1.4s ease-in-out infinite;
+    }
+
+    .action-pill.auto-pill.auto-on:hover {
+      filter: brightness(1.08);
+      background: var(--freq-orange);
+    }
+
+    @keyframes AutoPulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(245, 130, 49, 0.3); }
+      50% { box-shadow: 0 0 0 4px rgba(245, 130, 49, 0.48); }
+    }
+
     .action-pill .pill-label {
       display: none;
     }
@@ -2009,6 +2031,22 @@
 
     .tile[data-animation="bounce"] {
       animation: Bounce 1000ms;
+    }
+
+    body.auto-fast .tile[data-animation="pop"] {
+      animation: PopIn 10ms;
+    }
+
+    body.auto-fast .tile[data-animation="flip-in"] {
+      animation: FlipIn 25ms ease-in forwards;
+    }
+
+    body.auto-fast .tile[data-animation="flip-out"] {
+      animation: FlipOut 25ms ease-in forwards;
+    }
+
+    body.auto-fast .tile[data-animation="bounce"] {
+      animation: Bounce 100ms;
     }
 
     @keyframes PopIn {
@@ -4186,11 +4224,11 @@
   <div id="app">
     <header>
       <div id="header-left" class="header-left">
-        <button id="btn-help" class="icon-btn action-pill circle-pill" aria-label="How to play" title="How to play">
-          <svg viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        <button id="btn-auto" type="button" class="icon-btn action-pill auto-pill" aria-pressed="false" aria-label="Auto Practice Mode: Off" title="Auto Practice Mode — plays WordleBot's #1 guess at 10x speed until turned off">
+          <svg id="icon-auto" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
           </svg>
+          <span id="label-auto" class="pill-label">Auto</span>
         </button>
         <button id="btn-new-giveup" class="icon-btn action-pill" aria-label="New word" title="Deal a new word">
           <svg id="icon-new-giveup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -5713,7 +5751,9 @@
       const keyboardEl = document.getElementById('keyboard');
       const backspaceIcon = document.getElementById('backspace-icon');
       const toastContainer = document.getElementById('toast-container');
-      const btnHelp = document.getElementById('btn-help');
+      const btnAuto = document.getElementById('btn-auto');
+      const iconAuto = document.getElementById('icon-auto');
+      const labelAuto = document.getElementById('label-auto');
       const btnNewGiveUp = document.getElementById('btn-new-giveup');
       const iconNewGiveUp = document.getElementById('icon-new-giveup');
       const labelNewGiveUp = document.getElementById('label-new-giveup');
@@ -5886,9 +5926,125 @@
         }
       }
 
+      // ===== AUTO PRACTICE MODE (10x SPEED CONTINUOUS WORDLEBOT PLAY) =====
+      let autoPlayActive = false;
+      let autoStepTimer = null;
+
+      function clearAutoStepTimer() {
+        if (autoStepTimer !== null) {
+          clearTimeout(autoStepTimer);
+          autoStepTimer = null;
+        }
+      }
+
+      function updateAutoButtonUI() {
+        if (!btnAuto) return;
+        btnAuto.classList.toggle('auto-on', autoPlayActive);
+        btnAuto.setAttribute('aria-pressed', autoPlayActive ? 'true' : 'false');
+        btnAuto.setAttribute('aria-label', autoPlayActive ? 'Auto Practice Mode: On (click to stop)' : 'Auto Practice Mode: Off');
+        btnAuto.title = autoPlayActive
+          ? 'Auto Practice Mode ON — click to stop'
+          : 'Auto Practice Mode — plays WordleBot\'s #1 guess at 10x speed until turned off';
+        iconAuto.innerHTML = autoPlayActive
+          ? '<rect x="5" y="5" width="14" height="14" rx="2"></rect>'
+          : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+        if (labelAuto) {
+          labelAuto.textContent = autoPlayActive ? 'Auto On' : 'Auto';
+        }
+        document.body.classList.toggle('auto-fast', autoPlayActive);
+      }
+
+      function scheduleAutoStep(delayMs) {
+        clearAutoStepTimer();
+        if (!autoPlayActive) return;
+        autoStepTimer = setTimeout(() => {
+          autoStepTimer = null;
+          runAutoStep();
+        }, delayMs);
+      }
+
+      function runAutoStep() {
+        if (!autoPlayActive || !state) return;
+        if (isAnyModalOpen()) {
+          setAutoPlay(false, true);
+          return;
+        }
+        if (isAnimating) {
+          scheduleAutoStep(40);
+          return;
+        }
+        if (!state.settings.practiceMode) {
+          setAutoPlay(false, true);
+          return;
+        }
+
+        if (state.game.status !== 'playing') {
+          if (getPlayMode() === 'custom') {
+            setAutoPlay(false, true);
+            openPostgameModal();
+            return;
+          }
+          startNextWord(false);
+          scheduleAutoStep(70);
+          return;
+        }
+
+        const top = computePracticeTopGuesses();
+        let nextWord = top && top.length > 0 ? top[0].word : null;
+        if (!nextWord) {
+          for (let i = 0; i < ANSWERS.length; i++) {
+            if (matchesCurrentBoardClues(ANSWERS[i])) {
+              nextWord = ANSWERS[i];
+              break;
+            }
+          }
+        }
+        if (!nextWord) {
+          for (let i = 0; i < ALL_DICT_SORTED.length; i++) {
+            if (matchesCurrentBoardClues(ALL_DICT_SORTED[i].word)) {
+              nextWord = ALL_DICT_SORTED[i].word;
+              break;
+            }
+          }
+        }
+        if (!nextWord) {
+          setAutoPlay(false, false);
+          return;
+        }
+
+        fillWordIntoCurrentRow(nextWord);
+        handleSubmit();
+      }
+
+      function setAutoPlay(enable, silent = false) {
+        const next = Boolean(enable);
+        if (next === autoPlayActive) return;
+
+        if (next) {
+          closePlayModeMenu();
+          closeAllModals();
+          if (!state.settings.practiceMode) {
+            handlePracticeToggleChange(true);
+          } else if (state.game.status === 'playing' && !state.game.isPractice) {
+            state.game.isPractice = true;
+            saveState();
+          }
+          autoPlayActive = true;
+          updateAutoButtonUI();
+          if (!silent) showToast('Auto Practice ON (10× speed)', 1000);
+          scheduleAutoStep(50);
+        } else {
+          autoPlayActive = false;
+          clearAutoStepTimer();
+          updateAutoButtonUI();
+          if (!silent) showToast('Auto Practice OFF', 1000);
+        }
+      }
+
       // ===== UPGRADE 6A: OPTIONAL SUBTLE WEB AUDIO SYNTH & ANDROID HAPTICS =====
       const Haptics = (() => {
         function pulse(pattern) {
+          if (autoPlayActive) return;
           if (!state || !state.settings || !state.settings.hapticsEnabled) return;
           try {
             if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -5917,6 +6073,7 @@
         let ctx = null;
 
         function getCtx() {
+          if (autoPlayActive) return null;
           if (!state || !state.settings || !state.settings.soundEnabled) return null;
           try {
             if (!ctx) {
@@ -6822,6 +6979,8 @@
           if (leftPanelMode !== 'dict') {
             setLeftPanelMode('dict');
           }
+        } else if (autoPlayActive) {
+          setAutoPlay(false, true);
         }
 
         if (turningOn && state.game.status === 'playing') {
@@ -9264,9 +9423,16 @@
         saveState();
         applySettingsToUI();
 
+        const speedDiv = autoPlayActive ? 10 : 1;
+        const flipStagger = Math.round(300 / speedDiv);
+        const flipHalf = Math.round(250 / speedDiv);
+        const bounceStagger = Math.round(100 / speedDiv);
+        const winEndDelay = Math.round(1250 / speedDiv);
+        const lossEndDelay = Math.round(1150 / speedDiv);
+
         for (let c = 0; c < WORD_LEN; c++) {
           const tile = tileGrid[row][c];
-          const delay = c * 300;
+          const delay = c * flipStagger;
           const tileEval = evals[c];
 
           setTimeout(() => {
@@ -9276,11 +9442,11 @@
               tile.dataset.animation = 'flip-out';
               SoundFX.flip(tileEval, c);
               Haptics.flip(tileEval);
-            }, 250);
+            }, flipHalf);
           }, delay);
         }
 
-        const flipDoneMs = (WORD_LEN - 1) * 300 + 500;
+        const flipDoneMs = (WORD_LEN - 1) * flipStagger + flipHalf * 2;
 
         setTimeout(() => {
           applyKeyboardFromGuesses(state.game.guesses);
@@ -9304,11 +9470,13 @@
                 : state.game.isPractice
                 ? 'Solved (Practice)'
                 : PRAISE[row];
-            showToast(winMsg, 1600);
+            if (!autoPlayActive) {
+              showToast(winMsg, 1600);
+            }
             for (let c = 0; c < WORD_LEN; c++) {
               setTimeout(() => {
                 tileGrid[row][c].dataset.animation = 'bounce';
-              }, c * 100);
+              }, c * bounceStagger);
             }
             setTimeout(() => {
               isAnimating = false;
@@ -9318,14 +9486,25 @@
               renderAllStatsViews();
               renderHistoryViews();
               buildStartingPairsList(playedPairKey);
-              openPostgameModal();
-            }, 1250);
+              if (autoPlayActive) {
+                if (mode === 'custom') {
+                  setAutoPlay(false, true);
+                  openPostgameModal();
+                } else {
+                  scheduleAutoStep(180);
+                }
+              } else {
+                openPostgameModal();
+              }
+            }, winEndDelay);
           } else if (lost) {
             clearDictSearch();
             renderDictionaryList();
             SoundFX.lose();
             Haptics.lose();
-            showToast(state.game.secret.toUpperCase(), 1500);
+            if (!autoPlayActive) {
+              showToast(state.game.secret.toUpperCase(), 1500);
+            }
             setTimeout(() => {
               isAnimating = false;
               hideHintBanner();
@@ -9334,12 +9513,24 @@
               renderAllStatsViews();
               renderHistoryViews();
               buildStartingPairsList(playedPairKey);
-              openPostgameModal();
-            }, 1150);
+              if (autoPlayActive) {
+                if (mode === 'custom') {
+                  setAutoPlay(false, true);
+                  openPostgameModal();
+                } else {
+                  scheduleAutoStep(220);
+                }
+              } else {
+                openPostgameModal();
+              }
+            }, lossEndDelay);
           } else {
             isAnimating = false;
             updateTakeBackButtonUI();
             renderCurrentRow();
+            if (autoPlayActive) {
+              scheduleAutoStep(60);
+            }
           }
         }, flipDoneMs);
       }
@@ -10318,6 +10509,9 @@
       }
 
       function openModal(el) {
+        if (autoPlayActive) {
+          setAutoPlay(false, true);
+        }
         closeAllModals();
         el.classList.add('open');
       }
@@ -10331,8 +10525,17 @@
       }
 
       // ===== EVENT LISTENERS =====
-      btnHelp.addEventListener('click', () => { btnHelp.blur(); closePlayModeMenu(); openModal(modalHelp); });
-      btnNewGiveUp.addEventListener('click', () => { btnNewGiveUp.blur(); closePlayModeMenu(); handleHeaderActionClick(); });
+      btnAuto.addEventListener('click', () => {
+        btnAuto.blur();
+        closePlayModeMenu();
+        setAutoPlay(!autoPlayActive);
+      });
+      btnNewGiveUp.addEventListener('click', () => {
+        btnNewGiveUp.blur();
+        closePlayModeMenu();
+        if (autoPlayActive) setAutoPlay(false, true);
+        handleHeaderActionClick();
+      });
       btnHint.addEventListener('click', () => { btnHint.blur(); closePlayModeMenu(); handleHintClick(); });
       btnPlayMode.addEventListener('click', (e) => {
         e.stopPropagation();
