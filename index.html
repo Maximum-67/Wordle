@@ -818,19 +818,53 @@
       #right-sidebar #stats-panel {
         flex: 0 0 auto;
         overflow: visible;
-        padding: 10px 12px;
+        padding: 9px 10px;
+      }
+
+      #right-sidebar #stats-panel .dual-stats-grid {
+        gap: 7px;
+      }
+
+      #right-sidebar #stats-panel .stats-col {
+        padding: 6px 7px;
+      }
+
+      #right-sidebar #stats-panel .stats-col-head {
+        font-size: 10.5px;
+        margin-bottom: 4px;
       }
 
       #right-sidebar #stats-panel .stats-grid.compact {
-        margin-bottom: 6px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px 6px;
+        margin: 2px 0 6px;
+      }
+
+      #right-sidebar #stats-panel .stats-grid.compact .stat-num {
+        font-size: 17px;
+      }
+
+      #right-sidebar #stats-panel .stats-grid.compact .stat-label {
+        font-size: 9.5px;
       }
 
       #right-sidebar #stats-panel .dist-section h3 {
         margin-bottom: 4px;
       }
 
+      #right-sidebar #stats-panel .dist-guess {
+        display: none;
+      }
+
       #right-sidebar #stats-panel .dist-row {
+        gap: 0;
         margin-bottom: 2.5px;
+      }
+
+      #right-sidebar #stats-panel .dist-bar {
+        font-size: 10.5px;
+        padding: 1px 6px;
+        min-width: 20px;
       }
 
       #right-sidebar #pairs-panel {
@@ -2177,6 +2211,72 @@
 
     .stats-grid.compact {
       margin: 4px 0 10px;
+    }
+
+    .dual-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stats-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background-color: var(--card-bg);
+    }
+
+    .stats-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      color: var(--fg);
+    }
+
+    .stats-col-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .stats-col-ranked .stats-col-dot {
+      background-color: var(--correct);
+    }
+
+    .stats-col-practice .stats-col-dot {
+      background-color: var(--freq-orange);
+    }
+
+    .stats-col .stats-grid.compact {
+      gap: 3px;
+      margin: 2px 0 8px;
+    }
+
+    .stats-col .stats-grid.compact .stat-num {
+      font-size: clamp(16px, 1.35vw, 24px);
+      font-weight: 700;
+    }
+
+    .stats-col .stats-grid.compact .stat-label {
+      font-size: 9.5px;
+      margin-top: 1px;
+    }
+
+    @media (min-width: 1040px) and (max-width: 1520px) {
+      .stats-col .stats-grid.compact {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px 6px;
+      }
     }
 
     .stat-num {
@@ -4150,7 +4250,7 @@
             </button>
           </div>
         </div>
-        <div id="mode-toggle" class="mode-toggle" role="group" aria-label="Game Mode" title="Switch between Ranked and Practice Mode (turning Practice ON mid-round forfeits the ranked attempt)">
+        <div id="mode-toggle" class="mode-toggle" role="group" aria-label="Game Mode" title="Switch between Ranked and Practice Mode (tracked in separate stats)">
           <button type="button" class="mode-toggle-btn active" data-game-mode="ranked" aria-pressed="true">Ranked</button>
           <button type="button" class="mode-toggle-btn" data-game-mode="practice" aria-pressed="false">Practice</button>
         </div>
@@ -4378,28 +4478,62 @@
             <span id="side-puzzle-num" class="panel-subtitle">Puzzle #1</span>
           </div>
 
-          <div class="stats-grid compact">
-            <div>
-              <div class="stat-num" data-stat="played">0</div>
-              <div class="stat-label">Played</div>
+          <div class="dual-stats-grid">
+            <div class="stats-col stats-col-ranked">
+              <div class="stats-col-head">
+                <span class="stats-col-dot" aria-hidden="true"></span>
+                <span>Ranked</span>
+              </div>
+              <div class="stats-grid compact">
+                <div>
+                  <div class="stat-num" data-stat="ranked-played">0</div>
+                  <div class="stat-label">Played</div>
+                </div>
+                <div>
+                  <div class="stat-num" data-stat="ranked-winpct">0</div>
+                  <div class="stat-label">Win %</div>
+                </div>
+                <div>
+                  <div class="stat-num" data-stat="ranked-streak">0</div>
+                  <div class="stat-label">Streak</div>
+                </div>
+                <div>
+                  <div class="stat-num" data-stat="ranked-maxstreak">0</div>
+                  <div class="stat-label">Max</div>
+                </div>
+              </div>
+              <div class="dist-section">
+                <div data-dist-chart="ranked"></div>
+              </div>
             </div>
-            <div>
-              <div class="stat-num" data-stat="winpct">0</div>
-              <div class="stat-label">Win %</div>
-            </div>
-            <div>
-              <div class="stat-num" data-stat="streak">0</div>
-              <div class="stat-label">Streak</div>
-            </div>
-            <div>
-              <div class="stat-num" data-stat="maxstreak">0</div>
-              <div class="stat-label">Max</div>
-            </div>
-          </div>
 
-          <div class="dist-section">
-            <h3>Guess Distribution</h3>
-            <div data-dist-chart></div>
+            <div class="stats-col stats-col-practice">
+              <div class="stats-col-head">
+                <span class="stats-col-dot" aria-hidden="true"></span>
+                <span>Practice</span>
+              </div>
+              <div class="stats-grid compact">
+                <div>
+                  <div class="stat-num" data-stat="practice-played">0</div>
+                  <div class="stat-label">Played</div>
+                </div>
+                <div>
+                  <div class="stat-num" data-stat="practice-winpct">0</div>
+                  <div class="stat-label">Win %</div>
+                </div>
+                <div>
+                  <div class="stat-num" data-stat="practice-streak">0</div>
+                  <div class="stat-label">Streak</div>
+                </div>
+                <div>
+                  <div class="stat-num" data-stat="practice-maxstreak">0</div>
+                  <div class="stat-label">Max</div>
+                </div>
+              </div>
+              <div class="dist-section">
+                <div data-dist-chart="practice"></div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -5347,11 +5481,11 @@
             const w = EXTRA_PROBES[i];
             if (!seen.has(w) && isHardModeCandidate(w, prevGuesses, secret)) addCand(w);
           }
-        } else if (N <= 500) {
+        } else if (N <= 350) {
           for (let i = 0; i < ANSWERS.length; i++) addCand(ANSWERS[i]);
           for (let i = 0; i < EXTRA_PROBES.length; i++) addCand(EXTRA_PROBES[i]);
         } else {
-          const stride = Math.max(1, Math.floor(ANSWERS.length / 800));
+          const stride = Math.max(1, Math.floor(ANSWERS.length / 400));
           for (let i = 0; i < ANSWERS.length; i += stride) addCand(ANSWERS[i]);
           for (let i = 0; i < EXTRA_PROBES.length; i++) addCand(EXTRA_PROBES[i]);
         }
@@ -5396,6 +5530,22 @@
         return scored;
       }
 
+      function collectExtendedMatchingPool(prevGuesses, secret) {
+        const res = [];
+        for (let i = 0; i < ALL_DICT_SORTED.length; i++) {
+          const cand = ALL_DICT_SORTED[i].word;
+          let ok = true;
+          for (let p = 0; p < prevGuesses.length; p++) {
+            if (patternCode(prevGuesses[p], cand) !== patternCode(prevGuesses[p], secret)) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) res.push(cand);
+        }
+        return res;
+      }
+
       let cachedAnalysisKey = '';
       let cachedAnalysisResult = null;
 
@@ -5412,22 +5562,12 @@
 
         for (let stepIdx = 0; stepIdx < guesses.length; stepIdx++) {
           const guess = guesses[stepIdx];
-          if (pool.length === 0 && !ANSWERS_SET.has(secret)) {
-            const prevG = guesses.slice(0, stepIdx);
-            const fallbackPool = [secret];
-            for (let i = 0; i < ALL_DICT_SORTED.length && fallbackPool.length < 400; i++) {
-              const cand = ALL_DICT_SORTED[i].w;
-              if (cand === secret) continue;
-              let ok = true;
-              for (let p = 0; p < prevG.length; p++) {
-                if (patternCode(prevG[p], cand) !== patternCode(prevG[p], secret)) {
-                  ok = false;
-                  break;
-                }
-              }
-              if (ok) fallbackPool.push(cand);
+          const prevGuesses = guesses.slice(0, stepIdx);
+          if (pool.length === 0) {
+            pool = collectExtendedMatchingPool(prevGuesses, secret);
+            if (pool.length === 0 && typeof secret === 'string' && secret.length === WORD_LEN) {
+              pool = [secret];
             }
-            pool = fallbackPool;
           }
           const poolBefore = pool.length;
           const guessesLeft = Math.max(1, MAX_ROWS - stepIdx);
@@ -5439,8 +5579,16 @@
             }
           }
 
-          const prevGuesses = guesses.slice(0, stepIdx);
-          const ranked = rankWordleBotCandidates(pool, guessesLeft, prevGuesses, secret, hardModeUsed, guess);
+          const solvedNow = guess === secret;
+          if (solvedNow && nextPool.length === 0) {
+            nextPool.push(secret);
+          }
+
+          const evalPool = pool.length > 500 ? pool.slice(0, 500) : pool;
+          if (solvedNow && !evalPool.includes(secret) && !ANSWERS_SET.has(secret)) {
+            // Player solved a non-classic-solution NYT valid guess directly!
+          }
+          const ranked = rankWordleBotCandidates(evalPool, guessesLeft, prevGuesses, secret, hardModeUsed, guess);
           const best = ranked[0] || {
             word: guess,
             winProb: 1,
@@ -5453,12 +5601,15 @@
           let stepSkill = 99;
           let isOptimal = false;
 
-          if (poolBefore <= 1) {
-            isOptimal = guess === best.word;
+          if (solvedNow && !ANSWERS_SET.has(secret)) {
+            isOptimal = true;
+            stepSkill = 99;
+          } else if (poolBefore <= 1) {
+            isOptimal = guess === best.word || solvedNow;
             stepSkill = isOptimal ? 99 : 0;
           } else if (guessesLeft === 1) {
-            isOptimal = actual.inPool;
-            stepSkill = actual.inPool ? 99 : 0;
+            isOptimal = actual.inPool || solvedNow;
+            stepSkill = isOptimal ? 99 : 0;
           } else {
             const winRatio = best.winProb > 1e-6 ? Math.min(1, actual.winProb / best.winProb) : 1;
             const excessTurns = Math.max(0, actual.expGuesses - best.expGuesses);
@@ -5488,11 +5639,17 @@
             bestWinProb: Number(best.winProb.toFixed(3)),
             stepSkill,
             isOptimal,
-            solved: guess === secret,
+            solved: solvedNow,
           });
 
-          pool = nextPool;
-          poolChain.push(pool.length);
+          if (!solvedNow && nextPool.length === 0) {
+            const extNext = collectExtendedMatchingPool(guesses.slice(0, stepIdx + 1), secret);
+            pool = extNext;
+            poolChain.push(extNext.length);
+          } else {
+            pool = nextPool;
+            poolChain.push(pool.length);
+          }
         }
 
         const avgSkill = Math.round(
@@ -5665,6 +5822,9 @@
 
       function setMobilePage(page, animate = true) {
         mobilePage = Math.max(0, Math.min(2, page));
+        if (workspaceEl && workspaceEl.scrollLeft !== 0) {
+          workspaceEl.scrollLeft = 0;
+        }
         if (!isWideLayout()) {
           if (!animate) workspaceTrackEl.classList.add('swiping');
           workspaceTrackEl.style.transform = `translate3d(${-mobilePage * 100}%, 0, 0)`;
@@ -6250,6 +6410,7 @@
       // ===== PRACTICE MODE: TOP 6 WORDLEBOT SUGGESTIONS =====
       let cachedBotKey = '';
       let cachedBotSuggestions = [];
+      let cachedBotUsedExtended = false;
 
       function getBoardKnowledge() {
         const exactSlot = [null, null, null, null, null];
@@ -6280,31 +6441,35 @@
         const guessesSoFar = state.game.guesses.slice(0, limit);
         const guessesLeft = Math.max(1, MAX_ROWS - limit);
         const hard = Boolean(state.settings.hardMode);
-        const key = `${state.game.secret}|${guessesSoFar.join(',')}|${guessesLeft}|${hard ? 1 : 0}`;
+        const mode = getPlayMode();
+        const key = `${mode}|${state.game.secret}|${guessesSoFar.join(',')}|${guessesLeft}|${hard ? 1 : 0}`;
         if (key === cachedBotKey) return cachedBotSuggestions;
 
-        const pool = [];
+        let pool = [];
         for (let i = 0; i < ANSWERS.length; i++) {
           const w = ANSWERS[i];
           if (matchesCurrentBoardClues(w)) pool.push(w);
         }
 
-        if (pool.length === 0 && state.game.mode === 'custom' && !ANSWERS_SET.has(state.game.secret)) {
-          pool.push(state.game.secret);
-          for (let i = 0; i < ALL_DICT_SORTED.length && pool.length < 400; i++) {
-            const w = ALL_DICT_SORTED[i].w;
-            if (w !== state.game.secret && matchesCurrentBoardClues(w)) {
+        let usedExtended = false;
+        if (pool.length === 0 && (mode !== 'infinite' || !ANSWERS_SET.has(state.game.secret))) {
+          usedExtended = true;
+          for (let i = 0; i < ALL_DICT_SORTED.length; i++) {
+            const w = ALL_DICT_SORTED[i].word;
+            if (matchesCurrentBoardClues(w)) {
               pool.push(w);
             }
           }
         }
 
-        const ranked = rankWordleBotCandidates(pool, guessesLeft, guessesSoFar, state.game.secret, hard);
+        const evalPool = pool.length > 500 ? pool.slice(0, 500) : pool;
+        const ranked = rankWordleBotCandidates(evalPool, guessesLeft, guessesSoFar, state.game.secret, hard);
         const maxShow = Math.min(6, ranked.length);
         const results = ranked.slice(0, maxShow);
 
         cachedBotKey = key;
         cachedBotSuggestions = results;
+        cachedBotUsedExtended = usedExtended;
         return results;
       }
 
@@ -6416,10 +6581,13 @@
         const knowledge = getBoardKnowledge();
         const showWinPct = guessesLeft <= 1 || suggestions.some((s) => s.winProb < 0.9999);
 
+        const extPrefix = cachedBotUsedExtended ? 'Extended dict · ' : '';
         botBoxSubEl.textContent =
           suggestions.length === 1 && suggestions[0].isOnlyAnswer
-            ? '1 answer left · click to fill'
-            : `Top ${suggestions.length} (${guessesLeft} left${state.settings.hardMode ? ', Hard' : ''}) · ${showWinPct ? 'Win %' : 'Exp guesses'}`;
+            ? cachedBotUsedExtended
+              ? '1 valid word left · click to fill'
+              : '1 answer left · click to fill'
+            : `${extPrefix}Top ${suggestions.length} (${guessesLeft} left${state.settings.hardMode ? ', Hard' : ''}) · ${showWinPct ? 'Win %' : 'Exp guesses'}`;
 
         const frag = document.createDocumentFragment();
         suggestions.forEach((sugg) => {
@@ -6470,7 +6638,9 @@
 
         if (show) {
           const limit = Math.min(revealedGuessCount, state.game.guesses.length);
+          const allowExtended = getPlayMode() !== 'infinite' || !ANSWERS_SET.has(state.game.secret);
           let pool = ANSWERS;
+          let usedExtraPool = false;
           const chain = [pool.length];
           for (let r = 0; r < limit; r++) {
             const g = state.game.guesses[r];
@@ -6479,7 +6649,12 @@
             for (let i = 0; i < pool.length; i++) {
               if (patternCode(g, pool[i]) === pat) next.push(pool[i]);
             }
-            pool = next;
+            if (next.length === 0 && !usedExtraPool && allowExtended) {
+              usedExtraPool = true;
+              pool = collectExtendedMatchingPool(state.game.guesses.slice(0, r + 1), state.game.secret);
+            } else {
+              pool = next;
+            }
             chain.push(pool.length);
           }
 
@@ -6503,19 +6678,10 @@
 
           const curSpan = document.createElement('span');
           curSpan.className = 'prem-current';
-          let lastCount = chain[chain.length - 1];
-          let customExtraPool = false;
-          if (lastCount === 0 && state.game.mode === 'custom' && !ANSWERS_SET.has(state.game.secret)) {
-            let extraCnt = 0;
-            for (let i = 0; i < ALL_DICT_SORTED.length; i++) {
-              if (matchesCurrentBoardClues(ALL_DICT_SORTED[i].w)) extraCnt++;
-            }
-            lastCount = extraCnt;
-            customExtraPool = true;
-          }
+          const lastCount = chain[chain.length - 1];
           curSpan.textContent = compactMobile
             ? lastCount.toLocaleString()
-            : customExtraPool
+            : usedExtraPool
             ? `${lastCount.toLocaleString()} valid ${lastCount === 1 ? 'word' : 'words'}`
             : `${lastCount.toLocaleString()} ${lastCount === 1 ? 'answer' : 'answers'}`;
           practiceRemPillEl.appendChild(curSpan);
@@ -6614,23 +6780,17 @@
 
         if (turningOn) {
           hideHintBanner();
+          if (leftPanelMode !== 'dict') {
+            setLeftPanelMode('dict');
+          }
         }
 
         if (turningOn && state.game.status === 'playing') {
-          if (state.game.guesses.length > 0 && isCurrentRoundRanked() && !state.game.practiceForfeited) {
-            // Forfeit current ranked attempt as a loss immediately, then let player keep practicing
-            state.game.isPractice = true;
-            state.game.practiceForfeited = true;
-            state.stats.played += 1;
-            state.stats.currentStreak = 0;
-            state.stats.lastWinRow = -1;
-            showToast('Practice Mode ON — current round counted as a loss', 1800);
-          } else {
-            state.game.isPractice = true;
-            showToast('Practice Mode ON (unranked)', 1300);
-          }
+          state.game.isPractice = true;
+          state.game.practiceForfeited = false;
+          showToast('Practice Mode ON (tracked in Practice stats)', 1400);
         } else if (!turningOn) {
-          if (state.game.status === 'playing' && state.game.guesses.length === 0 && !state.game.practiceForfeited) {
+          if (state.game.status === 'playing' && state.game.guesses.length === 0) {
             state.game.isPractice = false;
             showToast(getPlayMode() === 'custom' ? 'Practice Mode OFF (Custom stays unranked)' : 'Ranked Mode ON', 1200);
           } else {
@@ -7251,10 +7411,19 @@
           }
         }
 
-        if (scrollToKey) {
+        if (scrollToKey && (isWideLayout() || mobilePage === 2)) {
           const targetRow = pairsListEl.querySelector(`[data-pair-key="${CSS.escape(scrollToKey)}"]`);
           if (targetRow) {
-            targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            // Scroll ONLY inside pairsListEl so mobile #workspace never horizontally jumps to the right panel
+            const rowTop = targetRow.offsetTop;
+            const rowBottom = rowTop + targetRow.offsetHeight;
+            const viewTop = pairsListEl.scrollTop;
+            const viewBottom = viewTop + pairsListEl.clientHeight;
+            if (rowTop < viewTop) {
+              pairsListEl.scrollTop = Math.max(0, rowTop - 8);
+            } else if (rowBottom > viewBottom) {
+              pairsListEl.scrollTop = rowBottom - pairsListEl.clientHeight + 8;
+            }
           }
         }
       }
@@ -7301,6 +7470,14 @@
             practiceMode: false,
           },
           stats: {
+            played: 0,
+            won: 0,
+            currentStreak: 0,
+            maxStreak: 0,
+            distribution: [0, 0, 0, 0, 0, 0],
+            lastWinRow: null,
+          },
+          practiceStats: {
             played: 0,
             won: 0,
             currentStreak: 0,
@@ -7369,6 +7546,13 @@
           );
           if (!Array.isArray(parsed.stats.distribution) || parsed.stats.distribution.length !== 6) {
             parsed.stats.distribution = [0, 0, 0, 0, 0, 0];
+          }
+          parsed.practiceStats = Object.assign(
+            { played: 0, won: 0, currentStreak: 0, maxStreak: 0, distribution: [0, 0, 0, 0, 0, 0], lastWinRow: null },
+            parsed.practiceStats || {}
+          );
+          if (!Array.isArray(parsed.practiceStats.distribution) || parsed.practiceStats.distribution.length !== 6) {
+            parsed.practiceStats.distribution = [0, 0, 0, 0, 0, 0];
           }
           if (!Array.isArray(parsed.history)) {
             parsed.history = [];
@@ -8011,6 +8195,9 @@
         };
         saveState();
         renderFullBoardFromState();
+        if (!isWideLayout()) {
+          setMobilePage(1, false);
+        }
         if (toastMsg) showToast(toastMsg, 1200);
       }
 
@@ -8051,6 +8238,9 @@
         };
         saveState();
         renderFullBoardFromState();
+        if (!isWideLayout()) {
+          setMobilePage(1, false);
+        }
 
         const numTag = typeof result.number === 'number' ? ` #${result.number.toLocaleString()}` : '';
         if (result.source === 'offline') {
@@ -8143,6 +8333,9 @@
         };
         saveState();
         renderFullBoardFromState();
+        if (!isWideLayout()) {
+          setMobilePage(1, false);
+        }
         showToast('Custom Word ready (unranked)', 1400);
       }
 
@@ -8846,6 +9039,43 @@
         setTimeout(() => rowEl.classList.remove('shake'), 620);
       }
 
+      function getRoundStatsBucket() {
+        if (!state || !state.game) return null;
+        if (state.game.isPractice) return 'practice';
+        if (isCurrentRoundRanked()) return 'ranked';
+        return null;
+      }
+
+      function recordRoundStatsOutcome(won, winRow) {
+        const bucket = getRoundStatsBucket();
+        if (!bucket) return;
+        const target = bucket === 'practice' ? state.practiceStats : state.stats;
+        target.played += 1;
+        if (won) {
+          target.won += 1;
+          target.currentStreak += 1;
+          if (target.currentStreak > target.maxStreak) {
+            target.maxStreak = target.currentStreak;
+          }
+          if (winRow >= 0 && winRow < 6) {
+            target.distribution[winRow] += 1;
+          }
+          target.lastWinRow = winRow;
+        } else {
+          target.currentStreak = 0;
+          target.lastWinRow = -1;
+        }
+      }
+
+      function safeAnalyzeGame(guesses, secret, hardModeUsed) {
+        try {
+          return analyzeGame(guesses, secret, hardModeUsed);
+        } catch (err) {
+          console.error('WordleBot analysis error:', err);
+          return null;
+        }
+      }
+
       function recordHistoryEntry(won, analysis) {
         const cachedDef = defCache.get(state.game.secret);
         const mode = getPlayMode();
@@ -8955,24 +9185,14 @@
         }
 
         const mode = getPlayMode();
-        const rankedRound = isCurrentRoundRanked();
 
         if (won) {
           state.game.status = 'won';
           if (mode === 'daily') {
             state.dailyCompletedDate = state.game.dailyDate || getLocalDateKey();
           }
-          if (rankedRound) {
-            state.stats.played += 1;
-            state.stats.won += 1;
-            state.stats.currentStreak += 1;
-            if (state.stats.currentStreak > state.stats.maxStreak) {
-              state.stats.maxStreak = state.stats.currentStreak;
-            }
-            state.stats.distribution[row] += 1;
-            state.stats.lastWinRow = row;
-          }
-          const analysis = analyzeGame(state.game.guesses, state.game.secret, state.game.hardModeUsed);
+          recordRoundStatsOutcome(true, row);
+          const analysis = safeAnalyzeGame(state.game.guesses, state.game.secret, state.game.hardModeUsed);
           playedPairKey = recordPairResult(state.game.guesses, true, state.game.secret);
           recordHistoryEntry(true, analysis);
         } else if (lost) {
@@ -8980,12 +9200,8 @@
           if (mode === 'daily') {
             state.dailyCompletedDate = state.game.dailyDate || getLocalDateKey();
           }
-          if (rankedRound) {
-            state.stats.played += 1;
-            state.stats.currentStreak = 0;
-            state.stats.lastWinRow = -1;
-          }
-          const analysis = analyzeGame(state.game.guesses, state.game.secret, state.game.hardModeUsed);
+          recordRoundStatsOutcome(false, -1);
+          const analysis = safeAnalyzeGame(state.game.guesses, state.game.secret, state.game.hardModeUsed);
           playedPairKey = recordPairResult(state.game.guesses, false, state.game.secret);
           recordHistoryEntry(false, analysis);
         }
@@ -9114,6 +9330,9 @@
         };
         saveState();
         renderFullBoardFromState();
+        if (!isWideLayout()) {
+          setMobilePage(1, false);
+        }
         if (returningFromDaily) {
           showToast('Back to Infinite Mode', 1300);
         }
@@ -9139,19 +9358,14 @@
         }
 
         const mode = getPlayMode();
-        const rankedRound = isCurrentRoundRanked();
         state.game.status = 'lost';
         state.game.gaveUp = true;
         if (mode === 'daily') {
           state.dailyCompletedDate = state.game.dailyDate || getLocalDateKey();
         }
-        if (rankedRound) {
-          state.stats.played += 1;
-          state.stats.currentStreak = 0;
-          state.stats.lastWinRow = -1;
-        }
+        recordRoundStatsOutcome(false, -1);
 
-        const analysis = analyzeGame(state.game.guesses, state.game.secret, state.game.hardModeUsed);
+        const analysis = safeAnalyzeGame(state.game.guesses, state.game.secret, state.game.hardModeUsed);
         const playedPairKey = recordPairResult(state.game.guesses, false, state.game.secret);
         recordHistoryEntry(false, analysis);
 
@@ -9194,9 +9408,13 @@
           return;
         }
 
-        const giveUpMsg = isCurrentRoundRanked()
-          ? 'Giving up will reveal the secret word, count as a loss, and reset your current streak.'
-          : 'Giving up will reveal the secret word and end this unranked round.';
+        const bucket = getRoundStatsBucket();
+        const giveUpMsg =
+          bucket === 'ranked'
+            ? 'Giving up will reveal the secret word, count as a Ranked loss, and reset your Ranked streak.'
+            : bucket === 'practice'
+            ? 'Giving up will reveal the secret word, count as a Practice loss, and reset your Practice streak.'
+            : 'Giving up will reveal the secret word and end this unranked round.';
 
         openConfirmModal(
           'Give Up?',
@@ -9547,7 +9765,7 @@
       function renderAnalysisViews() {
         const isOver = state.game.status !== 'playing';
         const analysis = isOver
-          ? analyzeGame(state.game.guesses, state.game.secret, state.game.hardModeUsed)
+          ? safeAnalyzeGame(state.game.guesses, state.game.secret, state.game.hardModeUsed)
           : null;
 
         document.querySelectorAll('[data-analysis-card]').forEach((card) => {
@@ -9605,7 +9823,7 @@
           subParts.push('Unranked Custom');
         }
         if (isPractice) {
-          subParts.push(state.game.practiceForfeited ? 'Forfeited via Practice' : 'Unranked Practice');
+          subParts.push('Practice');
         }
         postgameSubEl.textContent = subParts.join(' · ');
         updatePlayModeUI();
@@ -9888,26 +10106,24 @@
         });
       }
 
-      // ===== STATS RENDERING (7-BAR DISTRIBUTION: 1–6 + X FOR LOSSES) =====
-      function renderAllStatsViews() {
-        const { played, won, currentStreak, maxStreak, distribution, lastWinRow } = state.stats;
+      // ===== STATS RENDERING (SIDE-BY-SIDE RANKED & PRACTICE, 7-BAR DISTRIBUTION: 1–6 + X) =====
+      function renderSingleStatsColumn(bucketName, statsObj, isCurrentBucket) {
+        const { played, won, currentStreak, maxStreak, distribution, lastWinRow } = statsObj;
         const winPct = played > 0 ? Math.round((won / played) * 100) : 0;
         const losses = Math.max(0, played - won);
 
-        sidePuzzleNumEl.textContent = getCurrentRoundLabel();
-
-        document.querySelectorAll('[data-stat="played"]').forEach((el) => (el.textContent = played));
-        document.querySelectorAll('[data-stat="winpct"]').forEach((el) => (el.textContent = winPct));
-        document.querySelectorAll('[data-stat="streak"]').forEach((el) => (el.textContent = currentStreak));
-        document.querySelectorAll('[data-stat="maxstreak"]').forEach((el) => (el.textContent = maxStreak));
+        document.querySelectorAll(`[data-stat="${bucketName}-played"]`).forEach((el) => (el.textContent = played));
+        document.querySelectorAll(`[data-stat="${bucketName}-winpct"]`).forEach((el) => (el.textContent = winPct));
+        document.querySelectorAll(`[data-stat="${bucketName}-streak"]`).forEach((el) => (el.textContent = currentStreak));
+        document.querySelectorAll(`[data-stat="${bucketName}-maxstreak"]`).forEach((el) => (el.textContent = maxStreak));
 
         const maxVal = Math.max(1, ...distribution, losses);
-        document.querySelectorAll('[data-dist-chart]').forEach((chartEl) => {
+        document.querySelectorAll(`[data-dist-chart="${bucketName}"]`).forEach((chartEl) => {
           chartEl.innerHTML = '';
           for (let i = 0; i < 6; i++) {
             const count = distribution[i];
             const pct = Math.max(7, Math.round((count / maxVal) * 100));
-            const isHighlight = state.game.status === 'won' && isCurrentRoundRanked() && lastWinRow === i;
+            const isHighlight = isCurrentBucket && state.game.status === 'won' && lastWinRow === i;
             const dCls = `d-${i + 1}`;
 
             const row = document.createElement('div');
@@ -9944,8 +10160,7 @@
           lossWrap.className = 'dist-bar-wrap';
 
           const lossPct = Math.max(7, Math.round((losses / maxVal) * 100));
-          const highlightLoss =
-            lastWinRow === -1 && (state.game.status === 'lost' || state.game.practiceForfeited);
+          const highlightLoss = isCurrentBucket && state.game.status === 'lost' && lastWinRow === -1;
 
           const lossBar = document.createElement('div');
           lossBar.className = 'dist-bar d-7' + (highlightLoss ? ' highlight' : '');
@@ -9957,6 +10172,13 @@
           lossRow.appendChild(lossWrap);
           chartEl.appendChild(lossRow);
         });
+      }
+
+      function renderAllStatsViews() {
+        sidePuzzleNumEl.textContent = getCurrentRoundLabel();
+        const activeBucket = getRoundStatsBucket();
+        renderSingleStatsColumn('ranked', state.stats, activeBucket === 'ranked');
+        renderSingleStatsColumn('practice', state.practiceStats, activeBucket === 'practice');
       }
 
       function buildShareText() {
@@ -10351,6 +10573,14 @@
           'Reset',
           () => {
             state.stats = {
+              played: 0,
+              won: 0,
+              currentStreak: 0,
+              maxStreak: 0,
+              distribution: [0, 0, 0, 0, 0, 0],
+              lastWinRow: null,
+            };
+            state.practiceStats = {
               played: 0,
               won: 0,
               currentStreak: 0,
