@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wordle-pwa-v7';
+const CACHE_NAME = 'wordle-pwa-v8';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './daily.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

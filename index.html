@@ -2280,7 +2280,7 @@
     .stats-col-head {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 5px;
       font-size: 11px;
       font-weight: 800;
@@ -2288,6 +2288,275 @@
       text-transform: uppercase;
       margin-bottom: 5px;
       color: var(--fg);
+    }
+
+    .stats-col-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .btn-save-dist {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background-color: var(--panel-bg);
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .btn-save-dist:hover {
+      border-color: var(--border-filled);
+      color: var(--fg);
+    }
+
+    .btn-save-dist svg {
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
+    }
+
+    /* Saved Distributions Drawer at Bottom of Statistics Panel */
+    .saved-dist-drawer {
+      margin-top: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+
+    .saved-dist-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .saved-dist-toggle:hover {
+      background-color: var(--card-bg);
+    }
+
+    .saved-dist-toggle-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .saved-dist-chevron {
+      width: 15px;
+      height: 15px;
+      color: var(--fg-muted);
+      transition: transform 0.16s ease;
+    }
+
+    .saved-dist-drawer.open .saved-dist-chevron {
+      transform: rotate(180deg);
+    }
+
+    .saved-dist-body {
+      display: none;
+      margin-top: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .saved-dist-drawer.open .saved-dist-body {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .saved-dist-empty {
+      font-size: 11.5px;
+      color: var(--fg-muted);
+      text-align: center;
+      padding: 8px 6px;
+      line-height: 1.4;
+    }
+
+    .saved-dist-item {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background-color: var(--card-bg);
+      overflow: hidden;
+    }
+
+    .saved-dist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      cursor: pointer;
+      flex-wrap: wrap;
+    }
+
+    .saved-dist-row:hover {
+      background-color: color-mix(in srgb, var(--panel-bg) 60%, transparent);
+    }
+
+    .saved-dist-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .saved-dist-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .saved-dist-bucket {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .saved-dist-bucket.is-ranked {
+      background-color: color-mix(in srgb, var(--correct) 28%, transparent);
+      border: 1px solid var(--correct);
+      color: var(--fg);
+    }
+
+    .saved-dist-bucket.is-practice {
+      background-color: rgba(245, 130, 49, 0.24);
+      border: 1px solid rgba(245, 130, 49, 0.65);
+      color: var(--freq-orange);
+    }
+
+    .saved-dist-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .saved-dist-summary {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--fg-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .saved-dist-del {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--fg-muted);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .saved-dist-del:hover {
+      color: var(--danger);
+      background-color: rgba(242, 109, 109, 0.16);
+    }
+
+    .saved-dist-boxes-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .saved-dist-detail {
+      display: none;
+      padding: 7px 9px 9px;
+      border-top: 1px solid var(--border);
+      background-color: var(--panel-bg);
+    }
+
+    .saved-dist-item.expanded .saved-dist-detail {
+      display: block;
+    }
+
+    .saved-dist-detail-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      text-align: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+
+    .saved-dist-detail-kpis strong {
+      display: block;
+      font-size: 13px;
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .saved-dist-detail-kpis span {
+      font-size: 9.5px;
+      color: var(--fg-muted);
+    }
+
+    .reset-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-reset-sub {
+      padding: 6px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background-color: var(--card-bg);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-reset-sub:hover {
+      border-color: var(--danger);
+      color: var(--danger);
     }
 
     .stats-col-dot {
@@ -4218,6 +4487,224 @@
       cursor: not-allowed;
       filter: none;
     }
+
+    /* ===== AUTO PRACTICE SETUP MODAL ===== */
+    .modal-auto-setup {
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      max-height: min(88vh, 680px);
+    }
+
+    .auto-setup-desc {
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: var(--fg-muted);
+      margin: 4px 0 12px;
+    }
+
+    .auto-custom-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .auto-custom-input {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background-color: var(--card-bg);
+      color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .auto-custom-input:focus {
+      border-color: var(--freq-orange);
+    }
+
+    .auto-custom-input::placeholder {
+      letter-spacing: 0.03em;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      opacity: 0.7;
+    }
+
+    .auto-custom-plus {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--fg-muted);
+      flex-shrink: 0;
+    }
+
+    .auto-clear-btn {
+      width: 34px;
+      height: 40px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background-color: var(--card-bg);
+      color: var(--fg-muted);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auto-clear-btn:hover {
+      color: var(--fg);
+      border-color: var(--border-filled);
+    }
+
+    .auto-opener-status {
+      min-height: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      margin-bottom: 10px;
+    }
+
+    .auto-opener-status.status-ok {
+      color: var(--correct);
+    }
+
+    .auto-opener-status.status-invalid {
+      color: var(--danger);
+    }
+
+    .auto-pairs-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--fg-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .auto-pairs-picker {
+      flex: 1 1 auto;
+      min-height: 120px;
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--panel-bg);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .auto-pair-pick-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background-color: var(--card-bg);
+      border: 1px solid transparent;
+    }
+
+    .auto-pair-pick-row.has-selected {
+      border-color: color-mix(in srgb, var(--freq-orange) 70%, transparent);
+    }
+
+    .auto-pick-rank {
+      width: 20px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--fg-muted);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .auto-pick-word {
+      min-width: 68px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1.5px solid transparent;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--fg);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+
+    .auto-pick-word.is-sol {
+      background-color: color-mix(in srgb, var(--correct) 32%, transparent);
+      border-color: color-mix(in srgb, var(--correct) 65%, transparent);
+    }
+
+    .auto-pick-word.is-guess {
+      background-color: color-mix(in srgb, var(--present) 32%, transparent);
+      border-color: color-mix(in srgb, var(--present) 65%, transparent);
+    }
+
+    .auto-pick-word:hover {
+      filter: brightness(1.12);
+    }
+
+    .auto-pick-word.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--freq-orange);
+    }
+
+    .auto-pick-plus {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg-muted);
+    }
+
+    .auto-pick-meta {
+      margin-left: auto;
+      font-size: 10.5px;
+      color: var(--fg-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .auto-setup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .auto-setup-actions .btn-primary,
+    .auto-setup-actions .btn-secondary {
+      height: 42px;
+      font-size: 13px;
+    }
+
+    .auto-setup-actions .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: none;
+    }
   </style>
 </head>
 <body class="dark">
@@ -4529,8 +5016,18 @@
           <div class="dual-stats-grid">
             <div class="stats-col stats-col-ranked">
               <div class="stats-col-head">
-                <span class="stats-col-dot" aria-hidden="true"></span>
-                <span>Ranked</span>
+                <span class="stats-col-title">
+                  <span class="stats-col-dot" aria-hidden="true"></span>
+                  <span>Ranked</span>
+                </span>
+                <button type="button" class="btn-save-dist" data-save-dist="ranked" title="Save current Ranked guess distribution">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save</span>
+                </button>
               </div>
               <div class="stats-grid compact">
                 <div>
@@ -4557,8 +5054,18 @@
 
             <div class="stats-col stats-col-practice">
               <div class="stats-col-head">
-                <span class="stats-col-dot" aria-hidden="true"></span>
-                <span>Practice</span>
+                <span class="stats-col-title">
+                  <span class="stats-col-dot" aria-hidden="true"></span>
+                  <span>Practice</span>
+                </span>
+                <button type="button" class="btn-save-dist" data-save-dist="practice" title="Save current Practice guess distribution">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save</span>
+                </button>
               </div>
               <div class="stats-grid compact">
                 <div>
@@ -4582,6 +5089,19 @@
                 <div data-dist-chart="practice"></div>
               </div>
             </div>
+          </div>
+
+          <div id="saved-dist-drawer" class="saved-dist-drawer">
+            <button id="btn-saved-dist-toggle" type="button" class="saved-dist-toggle" aria-expanded="false">
+              <span class="saved-dist-toggle-left">
+                <span>Saved Distributions</span>
+                <span id="saved-dist-count" class="history-count-pill">0</span>
+              </span>
+              <svg class="saved-dist-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div id="saved-dist-list" class="saved-dist-body"></div>
           </div>
         </section>
 
@@ -4921,10 +5441,21 @@
 
       <div class="setting-row">
         <div>
-          <div class="setting-title">Reset Statistics</div>
-          <div class="setting-desc">Clear stats, streaks, pair scores, and recent word history</div>
+          <div class="setting-title">Reset Ranked / Practice</div>
+          <div class="setting-desc">Clear only Ranked or only Practice stats &amp; distribution</div>
         </div>
-        <button id="btn-reset-stats" class="btn-danger-outline">Reset</button>
+        <div class="reset-btn-group">
+          <button id="btn-reset-ranked" type="button" class="btn-reset-sub">Ranked</button>
+          <button id="btn-reset-practice" type="button" class="btn-reset-sub">Practice</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Reset All Statistics</div>
+          <div class="setting-desc">Clear Ranked &amp; Practice stats, saved distributions, pair scores, and recent words</div>
+        </div>
+        <button id="btn-reset-stats" type="button" class="btn-danger-outline">Reset All</button>
       </div>
 
       <div class="settings-footer">
@@ -4973,6 +5504,40 @@
         <div class="custom-word-actions">
           <button id="btn-custom-start" type="submit" class="btn-primary" disabled>Play Custom Word</button>
           <button id="btn-custom-infinite" type="button" class="btn-secondary">Back to Infinite Mode</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AUTO PRACTICE SETUP MODAL -->
+  <div id="modal-auto-setup" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Auto Practice Setup">
+    <div class="modal modal-auto-setup">
+      <button class="modal-close" data-close="modal-auto-setup" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <h2>Auto Practice Setup</h2>
+      <p class="auto-setup-desc">
+        Choose a starting word or pair from <strong>Best Starting Pairs</strong> (click the <strong>1st</strong> word for 1 opener, or the <strong>2nd</strong> word for both), or type custom word(s) below. Leave blank for WordleBot #1.
+      </p>
+      <form id="auto-setup-form" autocomplete="off">
+        <div class="auto-custom-row">
+          <input id="auto-word1-input" class="auto-custom-input" type="text" inputmode="text" maxlength="5" placeholder="Word 1" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Starting word 1 (optional)" />
+          <span class="auto-custom-plus">+</span>
+          <input id="auto-word2-input" class="auto-custom-input" type="text" inputmode="text" maxlength="5" placeholder="Word 2" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Starting word 2 (optional)" />
+          <button id="btn-auto-clear" type="button" class="auto-clear-btn" title="Clear starting words" aria-label="Clear starting words">&times;</button>
+        </div>
+        <div id="auto-opener-status" class="auto-opener-status">WordleBot #1 (no forced opener)</div>
+        <div class="auto-pairs-label">
+          <span>Best Starting Pairs</span>
+          <span>1st = Word 1 · 2nd = Both</span>
+        </div>
+        <div id="auto-pairs-picker" class="auto-pairs-picker"></div>
+        <div class="auto-setup-actions">
+          <button id="btn-auto-start-bot" type="button" class="btn-secondary">WordleBot #1</button>
+          <button id="btn-auto-start-confirm" type="submit" class="btn-primary">Start Auto</button>
         </div>
       </form>
     </div>
@@ -5860,6 +6425,11 @@
 
       const statsPanelEl = document.getElementById('stats-panel');
       const sidePuzzleNumEl = document.getElementById('side-puzzle-num');
+      const savedDistDrawerEl = document.getElementById('saved-dist-drawer');
+      const btnSavedDistToggle = document.getElementById('btn-saved-dist-toggle');
+      const savedDistCountEl = document.getElementById('saved-dist-count');
+      const savedDistListEl = document.getElementById('saved-dist-list');
+      const saveDistBtns = Array.from(document.querySelectorAll('[data-save-dist]'));
 
       const modalHelp = document.getElementById('modal-help');
       const modalPostgame = document.getElementById('modal-postgame');
@@ -5879,6 +6449,15 @@
       const customWordStatusEl = document.getElementById('custom-word-status');
       const btnCustomStart = document.getElementById('btn-custom-start');
       const btnCustomInfinite = document.getElementById('btn-custom-infinite');
+      const modalAutoSetup = document.getElementById('modal-auto-setup');
+      const autoSetupFormEl = document.getElementById('auto-setup-form');
+      const autoWord1InputEl = document.getElementById('auto-word1-input');
+      const autoWord2InputEl = document.getElementById('auto-word2-input');
+      const btnAutoClear = document.getElementById('btn-auto-clear');
+      const autoOpenerStatusEl = document.getElementById('auto-opener-status');
+      const autoPairsPickerEl = document.getElementById('auto-pairs-picker');
+      const btnAutoStartBot = document.getElementById('btn-auto-start-bot');
+      const btnAutoStartConfirm = document.getElementById('btn-auto-start-confirm');
       const postgameNextBtn = modalPostgame.querySelector('[data-action-next]');
       const postgameEnterHint = modalPostgame.querySelector('[data-enter-hint]');
 
@@ -5888,6 +6467,8 @@
       const toggleSound = document.getElementById('toggle-sound');
       const toggleHaptics = document.getElementById('toggle-haptics');
       const toggleTimer = document.getElementById('toggle-timer');
+      const btnResetRanked = document.getElementById('btn-reset-ranked');
+      const btnResetPractice = document.getElementById('btn-reset-practice');
       const btnResetStats = document.getElementById('btn-reset-stats');
       const deckProgressEl = document.getElementById('deck-progress');
 
@@ -6001,12 +6582,158 @@
       // ===== AUTO PRACTICE MODE (10x SPEED CONTINUOUS WORDLEBOT PLAY) =====
       let autoPlayActive = false;
       let autoStepTimer = null;
+      let autoForcedOpeners = []; // [] | [w1] | [w1, w2]
 
       function clearAutoStepTimer() {
         if (autoStepTimer !== null) {
           clearTimeout(autoStepTimer);
           autoStepTimer = null;
         }
+      }
+
+      function validateAutoSetupInputs() {
+        const w1Clean = autoWord1InputEl.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 5);
+        const w2Clean = autoWord2InputEl.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 5);
+        if (autoWord1InputEl.value !== w1Clean) autoWord1InputEl.value = w1Clean;
+        if (autoWord2InputEl.value !== w2Clean) autoWord2InputEl.value = w2Clean;
+
+        const w1 = w1Clean.toLowerCase();
+        const w2 = w2Clean.toLowerCase();
+        autoOpenerStatusEl.className = 'auto-opener-status';
+
+        let validOpeners = null;
+        if (!w1 && !w2) {
+          autoOpenerStatusEl.textContent = 'WordleBot #1 (optimal opener)';
+          validOpeners = [];
+        } else if (!w1 && w2) {
+          autoOpenerStatusEl.classList.add('status-invalid');
+          autoOpenerStatusEl.textContent = 'Enter Word 1 before Word 2';
+        } else if (w1.length < 5) {
+          autoOpenerStatusEl.textContent = `Word 1: ${w1.length}/5 letters`;
+        } else if (!VALID_SET.has(w1)) {
+          autoOpenerStatusEl.classList.add('status-invalid');
+          autoOpenerStatusEl.textContent = `"${w1Clean}" is not in the Wordle dictionary`;
+        } else if (!w2) {
+          autoOpenerStatusEl.classList.add('status-ok');
+          autoOpenerStatusEl.textContent = `✓ Starting with ${w1Clean}, then WordleBot #1`;
+          validOpeners = [w1];
+        } else if (w2.length < 5) {
+          autoOpenerStatusEl.textContent = `Word 2: ${w2.length}/5 letters`;
+        } else if (!VALID_SET.has(w2)) {
+          autoOpenerStatusEl.classList.add('status-invalid');
+          autoOpenerStatusEl.textContent = `"${w2Clean}" is not in the Wordle dictionary`;
+        } else {
+          autoOpenerStatusEl.classList.add('status-ok');
+          autoOpenerStatusEl.textContent = `✓ Starting pair: ${w1Clean} + ${w2Clean}, then WordleBot #1`;
+          validOpeners = [w1, w2];
+        }
+
+        btnAutoStartConfirm.disabled = validOpeners === null;
+        syncAutoPickerSelection(w1, w2);
+        return validOpeners;
+      }
+
+      function syncAutoPickerSelection(w1Lower, w2Lower) {
+        if (!autoPairsPickerEl) return;
+        autoPairsPickerEl.querySelectorAll('.auto-pair-pick-row').forEach((row) => {
+          const rW1 = row.dataset.w1;
+          const rW2 = row.dataset.w2;
+          const btn1 = row.querySelector('[data-pick-mode="one"]');
+          const btn2 = row.querySelector('[data-pick-mode="both"]');
+          const matchBoth = Boolean(w1Lower && w2Lower && rW1 === w1Lower && rW2 === w2Lower);
+          const matchOne = Boolean(w1Lower && !w2Lower && rW1 === w1Lower);
+          btn1.classList.toggle('selected', matchOne || matchBoth);
+          btn2.classList.toggle('selected', matchBoth);
+          row.classList.toggle('has-selected', matchOne || matchBoth);
+        });
+      }
+
+      function renderAutoPairsPicker() {
+        if (!autoPairsPickerEl) return;
+        autoPairsPickerEl.innerHTML = '';
+
+        const list = BEST_STARTING_PAIRS.map((p, idx) => ({
+          rank: String(idx + 1),
+          w1: p.w1,
+          w2: p.w2,
+          meta: `${p.bits.toFixed(2)}b`,
+        }));
+
+        if (state && state.pairStats) {
+          for (const key in state.pairStats) {
+            const st = state.pairStats[key];
+            if (!st || !st.plays || CURATED_PAIR_MAP.has(key)) continue;
+            list.push({
+              rank: '+',
+              w1: st.w1,
+              w2: st.w2,
+              meta: `Custom · ${st.plays}×`,
+            });
+          }
+        }
+
+        const frag = document.createDocumentFragment();
+        list.forEach((p) => {
+          const w1L = p.w1.toLowerCase();
+          const w2L = p.w2.toLowerCase();
+          const row = document.createElement('div');
+          row.className = 'auto-pair-pick-row';
+          row.dataset.w1 = w1L;
+          row.dataset.w2 = w2L;
+
+          const rankEl = document.createElement('span');
+          rankEl.className = 'auto-pick-rank';
+          rankEl.textContent = p.rank;
+
+          const btn1 = document.createElement('button');
+          btn1.type = 'button';
+          btn1.className = 'auto-pick-word ' + (ANSWERS_SET.has(w1L) ? 'is-sol' : 'is-guess');
+          btn1.dataset.pickMode = 'one';
+          btn1.textContent = p.w1;
+          btn1.title = `Click to use only ${p.w1} as starting word`;
+          btn1.addEventListener('click', () => {
+            autoWord1InputEl.value = p.w1;
+            autoWord2InputEl.value = '';
+            validateAutoSetupInputs();
+          });
+
+          const plus = document.createElement('span');
+          plus.className = 'auto-pick-plus';
+          plus.textContent = '+';
+
+          const btn2 = document.createElement('button');
+          btn2.type = 'button';
+          btn2.className = 'auto-pick-word ' + (ANSWERS_SET.has(w2L) ? 'is-sol' : 'is-guess');
+          btn2.dataset.pickMode = 'both';
+          btn2.textContent = p.w2;
+          btn2.title = `Click to use both ${p.w1} + ${p.w2} as starting pair`;
+          btn2.addEventListener('click', () => {
+            autoWord1InputEl.value = p.w1;
+            autoWord2InputEl.value = p.w2;
+            validateAutoSetupInputs();
+          });
+
+          const meta = document.createElement('span');
+          meta.className = 'auto-pick-meta';
+          meta.textContent = p.meta;
+
+          row.appendChild(rankEl);
+          row.appendChild(btn1);
+          row.appendChild(plus);
+          row.appendChild(btn2);
+          row.appendChild(meta);
+          frag.appendChild(row);
+        });
+        autoPairsPickerEl.appendChild(frag);
+      }
+
+      function openAutoSetupModal() {
+        closePlayModeMenu();
+        renderAutoPairsPicker();
+        autoWord1InputEl.value = autoForcedOpeners[0] ? autoForcedOpeners[0].toUpperCase() : '';
+        autoWord2InputEl.value = autoForcedOpeners[1] ? autoForcedOpeners[1].toUpperCase() : '';
+        validateAutoSetupInputs();
+        openModal(modalAutoSetup);
       }
 
       function updateAutoButtonUI() {
@@ -6061,8 +6788,19 @@
           return;
         }
 
-        const top = computePracticeTopGuesses();
-        let nextWord = top && top.length > 0 ? top[0].word : null;
+        const stepIdx = state.game.guesses.length;
+        let nextWord = null;
+        if (stepIdx < autoForcedOpeners.length) {
+          const forced = autoForcedOpeners[stepIdx];
+          if (forced && VALID_SET.has(forced) && (!state.settings.hardMode || !validateHardMode(forced))) {
+            nextWord = forced;
+          }
+        }
+
+        if (!nextWord) {
+          const top = computePracticeTopGuesses();
+          nextWord = top && top.length > 0 ? top[0].word : null;
+        }
         if (!nextWord) {
           for (let i = 0; i < ANSWERS.length; i++) {
             if (matchesCurrentBoardClues(ANSWERS[i])) {
@@ -6088,8 +6826,11 @@
         handleSubmit();
       }
 
-      function setAutoPlay(enable, silent = false) {
+      function setAutoPlay(enable, silent = false, openersOverride = null) {
         const next = Boolean(enable);
+        if (Array.isArray(openersOverride)) {
+          autoForcedOpeners = openersOverride.map((w) => w.toLowerCase());
+        }
         if (next === autoPlayActive) return;
 
         if (next) {
@@ -6103,7 +6844,15 @@
           }
           autoPlayActive = true;
           updateAutoButtonUI();
-          if (!silent) showToast('Auto Practice ON (10× speed)', 1000);
+          if (!silent) {
+            const openerTag =
+              autoForcedOpeners.length === 2
+                ? `${autoForcedOpeners[0].toUpperCase()} + ${autoForcedOpeners[1].toUpperCase()}`
+                : autoForcedOpeners.length === 1
+                ? autoForcedOpeners[0].toUpperCase()
+                : 'WordleBot #1';
+            showToast(`Auto ON · ${openerTag} (10×)`, 1200);
+          }
           scheduleAutoStep(50);
         } else {
           autoPlayActive = false;
@@ -7123,6 +7872,7 @@
               scoreSum: 0,
               leftAfter2Sum: 0,
               dist: [0, 0, 0, 0, 0, 0, 0],
+              thirdWords: {},
               bits: p.bits,
               avgLeft: p.avgLeft,
               uniqueCount: countUniqueLetters(p.w1, p.w2),
@@ -7140,6 +7890,7 @@
               scoreSum: 0,
               leftAfter2Sum: 0,
               dist: [0, 0, 0, 0, 0, 0, 0],
+              thirdWords: {},
               bits: metrics.bits,
               avgLeft: metrics.avgLeft,
               uniqueCount: metrics.uniqueCount,
@@ -7151,6 +7902,9 @@
         }
         if (!Array.isArray(entry.dist) || entry.dist.length !== 7) {
           entry.dist = [0, 0, 0, 0, 0, 0, 0];
+        }
+        if (!entry.thirdWords || typeof entry.thirdWords !== 'object' || Array.isArray(entry.thirdWords)) {
+          entry.thirdWords = {};
         }
 
         const gameScore = won ? (PAIR_WIN_SCORES[guesses.length] || 40) : 0;
@@ -7164,6 +7918,12 @@
           entry.dist[bIdx] += 1;
         } else {
           entry.dist[6] += 1;
+        }
+        if (guesses.length >= 3) {
+          const g3 = guesses[2].toLowerCase();
+          if (/^[a-z]{5}$/.test(g3)) {
+            entry.thirdWords[g3] = (entry.thirdWords[g3] || 0) + 1;
+          }
         }
         entry.scoreSum += gameScore;
         entry.leftAfter2Sum += leftAfter2;
@@ -7422,6 +8182,60 @@
         drawerEl.appendChild(grid);
       }
 
+      function renderPlayedThirdWordsContent(drawerEl, item) {
+        drawerEl.innerHTML = '';
+        const thirdMap = item.stats && item.stats.thirdWords && typeof item.stats.thirdWords === 'object'
+          ? item.stats.thirdWords
+          : {};
+        const entries = Object.keys(thirdMap)
+          .filter((w) => /^[a-z]{5}$/.test(w) && Number(thirdMap[w]) > 0)
+          .map((w) => ({ word: w, count: Number(thirdMap[w]) || 0, isSol: ANSWERS_SET.has(w) }))
+          .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word));
+
+        const totalThirdPlays = entries.reduce((sum, e) => sum + e.count, 0);
+
+        const topBar = document.createElement('div');
+        topBar.className = 'probes-top';
+        const titleEl = document.createElement('div');
+        titleEl.className = 'probes-missing';
+        titleEl.innerHTML =
+          `<strong>Most Played 3rd Words</strong>` +
+          (totalThirdPlays > 0 ? ` · ${totalThirdPlays} round${totalThirdPlays === 1 ? '' : 's'} reached line 3` : '');
+        topBar.appendChild(titleEl);
+        drawerEl.appendChild(topBar);
+
+        if (entries.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'probe-empty';
+          empty.textContent = 'No 3rd-line words recorded yet for this pair (rounds finished in 2 guesses or before tracking).';
+          drawerEl.appendChild(empty);
+          return;
+        }
+
+        const top8 = entries.slice(0, 8);
+        const grid = document.createElement('div');
+        grid.className = 'probes-grid';
+        top8.forEach((e) => {
+          const card = document.createElement('div');
+          card.className = 'probe-card';
+          card.dataset.dictWord = e.word;
+
+          const wEl = document.createElement('span');
+          wEl.className = 'probe-word ' + (e.isSol ? 'is-sol' : 'is-guess');
+          wEl.textContent = e.word;
+
+          const stEl = document.createElement('span');
+          stEl.className = 'probe-stats';
+          const sharePct = totalThirdPlays > 0 ? Math.round((e.count / totalThirdPlays) * 100) : 0;
+          stEl.textContent = `${e.count}× · ${sharePct}%`;
+
+          card.appendChild(wEl);
+          card.appendChild(stEl);
+          grid.appendChild(card);
+        });
+        drawerEl.appendChild(grid);
+      }
+
       function createPairRowEl(item, highlightKey) {
         const stats = item.stats;
         const plays = stats ? stats.plays : 0;
@@ -7555,9 +8369,17 @@
         drawer.className = 'pair-probes';
         let probesLoaded = false;
 
-        if (isExpanded) {
-          renderPairProbesContent(drawer, item.w1, item.w2, 'overall');
+        const populateDrawer = () => {
+          if (pairsFilter === 'played') {
+            renderPlayedThirdWordsContent(drawer, item);
+          } else {
+            renderPairProbesContent(drawer, item.w1, item.w2, 'overall');
+          }
           probesLoaded = true;
+        };
+
+        if (isExpanded) {
+          populateDrawer();
         }
 
         row.addEventListener('click', (e) => {
@@ -7569,8 +8391,7 @@
           wrapper.classList.toggle('expanded', willExpand);
           expandedPairKey = willExpand ? item.key : null;
           if (willExpand && !probesLoaded) {
-            renderPairProbesContent(drawer, item.w1, item.w2, 'overall');
-            probesLoaded = true;
+            populateDrawer();
           }
         });
 
@@ -7760,6 +8581,8 @@
             maxStreak: 0,
             distribution: [0, 0, 0, 0, 0, 0],
             lastWinRow: null,
+            pairCounts: {},
+            word1Counts: {},
           },
           practiceStats: {
             played: 0,
@@ -7768,7 +8591,11 @@
             maxStreak: 0,
             distribution: [0, 0, 0, 0, 0, 0],
             lastWinRow: null,
+            pairCounts: {},
+            word1Counts: {},
           },
+          savedDistributions: [],
+          nextSavedDistId: 1,
           history: [],
           pairStats: {},
           deck: createShuffledDeck(),
@@ -7825,19 +8652,38 @@
             parsed.settings || {}
           );
           parsed.stats = Object.assign(
-            { played: 0, won: 0, currentStreak: 0, maxStreak: 0, distribution: [0, 0, 0, 0, 0, 0], lastWinRow: null },
+            { played: 0, won: 0, currentStreak: 0, maxStreak: 0, distribution: [0, 0, 0, 0, 0, 0], lastWinRow: null, pairCounts: {}, word1Counts: {} },
             parsed.stats || {}
           );
           if (!Array.isArray(parsed.stats.distribution) || parsed.stats.distribution.length !== 6) {
             parsed.stats.distribution = [0, 0, 0, 0, 0, 0];
           }
+          if (!parsed.stats.pairCounts || typeof parsed.stats.pairCounts !== 'object' || Array.isArray(parsed.stats.pairCounts)) {
+            parsed.stats.pairCounts = {};
+          }
+          if (!parsed.stats.word1Counts || typeof parsed.stats.word1Counts !== 'object' || Array.isArray(parsed.stats.word1Counts)) {
+            parsed.stats.word1Counts = {};
+          }
           parsed.practiceStats = Object.assign(
-            { played: 0, won: 0, currentStreak: 0, maxStreak: 0, distribution: [0, 0, 0, 0, 0, 0], lastWinRow: null },
+            { played: 0, won: 0, currentStreak: 0, maxStreak: 0, distribution: [0, 0, 0, 0, 0, 0], lastWinRow: null, pairCounts: {}, word1Counts: {} },
             parsed.practiceStats || {}
           );
           if (!Array.isArray(parsed.practiceStats.distribution) || parsed.practiceStats.distribution.length !== 6) {
             parsed.practiceStats.distribution = [0, 0, 0, 0, 0, 0];
           }
+          if (!parsed.practiceStats.pairCounts || typeof parsed.practiceStats.pairCounts !== 'object' || Array.isArray(parsed.practiceStats.pairCounts)) {
+            parsed.practiceStats.pairCounts = {};
+          }
+          if (!parsed.practiceStats.word1Counts || typeof parsed.practiceStats.word1Counts !== 'object' || Array.isArray(parsed.practiceStats.word1Counts)) {
+            parsed.practiceStats.word1Counts = {};
+          }
+          if (!Array.isArray(parsed.savedDistributions)) {
+            parsed.savedDistributions = [];
+          } else if (parsed.savedDistributions.length > 50) {
+            parsed.savedDistributions = parsed.savedDistributions.slice(0, 50);
+          }
+          const maxSavedId = parsed.savedDistributions.reduce((mx, d) => Math.max(mx, Number(d && d.id) || 0), 0);
+          parsed.nextSavedDistId = Math.max(maxSavedId + 1, Number(parsed.nextSavedDistId) || 1);
           if (!Array.isArray(parsed.history)) {
             parsed.history = [];
           } else if (parsed.history.length > MAX_HISTORY) {
@@ -7872,6 +8718,14 @@
                 Array.isArray(entry.dist) && entry.dist.length === 7
                   ? entry.dist.map((v) => Math.max(0, Number(v) || 0))
                   : [0, 0, 0, 0, 0, 0, Math.max(0, plays - wins)];
+              const entryThird = {};
+              if (entry.thirdWords && typeof entry.thirdWords === 'object' && !Array.isArray(entry.thirdWords)) {
+                for (const tw in entry.thirdWords) {
+                  const twLow = String(tw).toLowerCase();
+                  const cnt = Math.max(0, Number(entry.thirdWords[tw]) || 0);
+                  if (/^[a-z]{5}$/.test(twLow) && cnt > 0) entryThird[twLow] = cnt;
+                }
+              }
 
               if (normalized[cKey]) {
                 normalized[cKey].plays += plays;
@@ -7880,6 +8734,9 @@
                 normalized[cKey].scoreSum += scoreSum;
                 normalized[cKey].leftAfter2Sum += leftAfter2Sum;
                 for (let d = 0; d < 7; d++) normalized[cKey].dist[d] += entryDist[d];
+                for (const tw in entryThird) {
+                  normalized[cKey].thirdWords[tw] = (normalized[cKey].thirdWords[tw] || 0) + entryThird[tw];
+                }
                 normalized[cKey].lastPlayedTs = Math.max(normalized[cKey].lastPlayedTs, lastPlayedTs);
               } else {
                 normalized[cKey] = {
@@ -7891,6 +8748,7 @@
                   scoreSum,
                   leftAfter2Sum,
                   dist: entryDist,
+                  thirdWords: entryThird,
                   bits: curated ? curated.pair.bits : (typeof entry.bits === 'number' ? entry.bits : undefined),
                   avgLeft: curated ? curated.pair.avgLeft : (typeof entry.avgLeft === 'number' ? entry.avgLeft : undefined),
                   uniqueCount: curated ? countUniqueLetters(curated.pair.w1, curated.pair.w2) : (Number(entry.uniqueCount) || countUniqueLetters(w1, w2)),
@@ -7898,6 +8756,31 @@
                   lastPlayedTs,
                 };
               }
+            }
+            // One-time backfill of thirdWords from saved history if a pair has plays but no recorded thirdWords yet
+            for (let i = 0; i < parsed.history.length; i++) {
+              const h = parsed.history[i];
+              if (!h || !Array.isArray(h.guesses) || h.guesses.length < 3) continue;
+              const ck = canonPairKey(h.guesses[0], h.guesses[1]);
+              const targetP = normalized[ck];
+              if (targetP && Object.keys(targetP.thirdWords).length === 0) {
+                targetP._needsBackfill = true;
+              }
+            }
+            for (let i = 0; i < parsed.history.length; i++) {
+              const h = parsed.history[i];
+              if (!h || !Array.isArray(h.guesses) || h.guesses.length < 3) continue;
+              const ck = canonPairKey(h.guesses[0], h.guesses[1]);
+              const targetP = normalized[ck];
+              if (targetP && targetP._needsBackfill) {
+                const g3 = String(h.guesses[2]).toLowerCase();
+                if (/^[a-z]{5}$/.test(g3)) {
+                  targetP.thirdWords[g3] = (targetP.thirdWords[g3] || 0) + 1;
+                }
+              }
+            }
+            for (const ck in normalized) {
+              delete normalized[ck]._needsBackfill;
             }
             parsed.pairStats = normalized;
           }
@@ -9370,6 +10253,30 @@
           target.currentStreak = 0;
           target.lastWinRow = -1;
         }
+
+        const gs = state.game && Array.isArray(state.game.guesses) ? state.game.guesses : [];
+        if (gs.length >= 1) {
+          if (!target.word1Counts || typeof target.word1Counts !== 'object') target.word1Counts = {};
+          const w1 = gs[0].toUpperCase();
+          target.word1Counts[w1] = (Number(target.word1Counts[w1]) || 0) + 1;
+        }
+        if (gs.length >= 2) {
+          if (!target.pairCounts || typeof target.pairCounts !== 'object') target.pairCounts = {};
+          const g1 = gs[0].toLowerCase();
+          const g2 = gs[1].toLowerCase();
+          const pKey = canonPairKey(g1, g2);
+          const cur = target.pairCounts[pKey];
+          if (cur && typeof cur === 'object') {
+            cur.count = (Number(cur.count) || 0) + 1;
+          } else {
+            const curated = CURATED_PAIR_MAP.get(pKey);
+            target.pairCounts[pKey] = {
+              w1: curated ? curated.pair.w1 : g1.toUpperCase(),
+              w2: curated ? curated.pair.w2 : g2.toUpperCase(),
+              count: 1,
+            };
+          }
+        }
       }
 
       function safeAnalyzeGame(guesses, secret, hardModeUsed) {
@@ -10525,11 +11432,227 @@
         });
       }
 
+      function getMostUsedPairLabel(statsObj) {
+        if (statsObj && statsObj.pairCounts && typeof statsObj.pairCounts === 'object') {
+          let best = null;
+          for (const key in statsObj.pairCounts) {
+            const rec = statsObj.pairCounts[key];
+            if (!rec || typeof rec !== 'object') continue;
+            const cnt = Number(rec.count) || 0;
+            if (cnt > 0 && (!best || cnt > best.count)) {
+              best = { label: `${rec.w1} + ${rec.w2}`, count: cnt };
+            }
+          }
+          if (best) return best.label;
+        }
+        if (statsObj && statsObj.word1Counts && typeof statsObj.word1Counts === 'object') {
+          let bestW1 = null;
+          for (const w in statsObj.word1Counts) {
+            const cnt = Number(statsObj.word1Counts[w]) || 0;
+            if (cnt > 0 && (!bestW1 || cnt > bestW1.count)) {
+              bestW1 = { label: w.toUpperCase(), count: cnt };
+            }
+          }
+          if (bestW1) return bestW1.label;
+        }
+        // Fallback to global pairStats if this bucket existed before pairCounts tracking
+        if (state && state.pairStats) {
+          let bestGlobal = null;
+          for (const key in state.pairStats) {
+            const p = state.pairStats[key];
+            if (p && p.plays > 0 && (!bestGlobal || p.plays > bestGlobal.plays)) {
+              bestGlobal = { label: `${p.w1} + ${p.w2}`, plays: p.plays };
+            }
+          }
+          if (bestGlobal) return bestGlobal.label;
+        }
+        return 'No Pair';
+      }
+
+      function saveDistributionSnapshot(bucket) {
+        if (!state) return;
+        const target = bucket === 'practice' ? state.practiceStats : state.stats;
+        if (!target || (Number(target.played) || 0) === 0) {
+          showToast(`Play at least 1 ${bucket === 'practice' ? 'Practice' : 'Ranked'} round before saving`, 1500);
+          return;
+        }
+        const dist = Array.isArray(target.distribution) && target.distribution.length === 6
+          ? target.distribution.map((v) => Math.max(0, Number(v) || 0))
+          : [0, 0, 0, 0, 0, 0];
+        let distWins = 0;
+        let weighted = 0;
+        for (let i = 0; i < 6; i++) {
+          distWins += dist[i];
+          weighted += (i + 1) * dist[i];
+        }
+        const avgStr = distWins > 0 ? (weighted / distWins).toFixed(2) : '—';
+        const played = Math.max(0, Number(target.played) || 0);
+        const won = Math.max(0, Number(target.won) || 0);
+        const losses = Math.max(0, played - won);
+        const id = Math.max(1, Number(state.nextSavedDistId) || 1);
+        state.nextSavedDistId = id + 1;
+        const pairLabel = getMostUsedPairLabel(target);
+
+        const snap = {
+          id,
+          bucket: bucket === 'practice' ? 'practice' : 'ranked',
+          pairLabel,
+          played,
+          won,
+          avg: avgStr,
+          currentStreak: Number(target.currentStreak) || 0,
+          maxStreak: Number(target.maxStreak) || 0,
+          distribution: dist,
+          losses,
+          ts: Date.now(),
+        };
+
+        if (!Array.isArray(state.savedDistributions)) state.savedDistributions = [];
+        state.savedDistributions.unshift(snap);
+        if (state.savedDistributions.length > 50) {
+          state.savedDistributions.length = 50;
+        }
+        saveState();
+        renderSavedDistributions();
+        if (savedDistDrawerEl && !savedDistDrawerEl.classList.contains('open')) {
+          savedDistDrawerEl.classList.add('open');
+          btnSavedDistToggle.setAttribute('aria-expanded', 'true');
+        }
+        showToast(`Saved #${id} · ${pairLabel}`, 1400);
+      }
+
+      function renderSavedDistributions() {
+        if (!savedDistListEl || !savedDistCountEl || !state) return;
+        const list = Array.isArray(state.savedDistributions) ? state.savedDistributions : [];
+        savedDistCountEl.textContent = String(list.length);
+        savedDistListEl.innerHTML = '';
+
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'saved-dist-empty';
+          empty.textContent = 'No saved distributions yet — click Save on Ranked or Practice above to snapshot your current guess distribution.';
+          savedDistListEl.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        list.forEach((snap) => {
+          const item = document.createElement('div');
+          item.className = 'saved-dist-item';
+
+          const row = document.createElement('div');
+          row.className = 'saved-dist-row';
+
+          const main = document.createElement('span');
+          main.className = 'saved-dist-main';
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'saved-dist-name';
+          nameEl.textContent = `#${snap.id} · ${snap.pairLabel || 'No Pair'}`;
+          nameEl.title = `#${snap.id} · ${snap.pairLabel || 'No Pair'}`;
+
+          const bEl = document.createElement('span');
+          bEl.className = 'saved-dist-bucket ' + (snap.bucket === 'practice' ? 'is-practice' : 'is-ranked');
+          bEl.textContent = snap.bucket === 'practice' ? 'P' : 'R';
+          bEl.title = snap.bucket === 'practice' ? 'Practice distribution' : 'Ranked distribution';
+
+          main.appendChild(nameEl);
+          main.appendChild(bEl);
+
+          const meta = document.createElement('span');
+          meta.className = 'saved-dist-meta';
+
+          const sumEl = document.createElement('span');
+          sumEl.className = 'saved-dist-summary';
+          sumEl.textContent = `${snap.played}g · Avg ${snap.avg || '—'}`;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'saved-dist-del';
+          delBtn.innerHTML = '&times;';
+          delBtn.title = 'Delete saved distribution';
+          delBtn.setAttribute('aria-label', `Delete saved distribution #${snap.id}`);
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.savedDistributions = state.savedDistributions.filter((x) => x.id !== snap.id);
+            saveState();
+            renderSavedDistributions();
+          });
+
+          meta.appendChild(sumEl);
+          meta.appendChild(delBtn);
+
+          const boxesRow = document.createElement('div');
+          boxesRow.className = 'saved-dist-boxes-row';
+          const distBoxes = document.createElement('div');
+          distBoxes.className = 'pair-dist';
+          const dist7 = [
+            ...(Array.isArray(snap.distribution) && snap.distribution.length === 6 ? snap.distribution : [0, 0, 0, 0, 0, 0]),
+            Math.max(0, Number(snap.losses) || 0),
+          ];
+          for (let d = 0; d < 7; d++) {
+            const box = document.createElement('span');
+            const val = dist7[d] || 0;
+            box.className = `pair-dist-box ${PAIR_DIST_CLASSES[d]}` + (val === 0 ? ' is-zero' : '');
+            box.textContent = String(val);
+            box.title = `${PAIR_DIST_LABELS[d]}: ${val}`;
+            distBoxes.appendChild(box);
+          }
+          boxesRow.appendChild(distBoxes);
+
+          row.appendChild(main);
+          row.appendChild(meta);
+          row.appendChild(boxesRow);
+
+          const detail = document.createElement('div');
+          detail.className = 'saved-dist-detail';
+
+          const kpis = document.createElement('div');
+          kpis.className = 'saved-dist-detail-kpis';
+          kpis.innerHTML =
+            `<div><strong>${snap.played}</strong><span>Played</span></div>` +
+            `<div><strong>${snap.avg || '—'}</strong><span>Avg</span></div>` +
+            `<div><strong>${snap.currentStreak || 0}</strong><span>Streak</span></div>` +
+            `<div><strong>${snap.maxStreak || 0}</strong><span>Max</span></div>`;
+          detail.appendChild(kpis);
+
+          const maxV = Math.max(1, ...dist7);
+          for (let d = 0; d < 7; d++) {
+            const cnt = dist7[d] || 0;
+            const dRow = document.createElement('div');
+            dRow.className = 'dist-row';
+            const lbl = document.createElement('div');
+            lbl.className = `dist-guess d-${d + 1}`;
+            lbl.textContent = d < 6 ? String(d + 1) : 'X';
+            const wrap = document.createElement('div');
+            wrap.className = 'dist-bar-wrap';
+            const bar = document.createElement('div');
+            bar.className = `dist-bar d-${d + 1}`;
+            bar.style.width = (cnt === 0 ? 7 : Math.max(7, Math.round((cnt / maxV) * 100))) + '%';
+            bar.textContent = String(cnt);
+            wrap.appendChild(bar);
+            dRow.appendChild(lbl);
+            dRow.appendChild(wrap);
+            detail.appendChild(dRow);
+          }
+
+          row.addEventListener('click', () => {
+            item.classList.toggle('expanded');
+          });
+
+          item.appendChild(row);
+          item.appendChild(detail);
+          frag.appendChild(item);
+        });
+        savedDistListEl.appendChild(frag);
+      }
+
       function renderAllStatsViews() {
         sidePuzzleNumEl.textContent = getCurrentRoundLabel();
         const activeBucket = getRoundStatsBucket();
         renderSingleStatsColumn('ranked', state.stats, activeBucket === 'ranked');
         renderSingleStatsColumn('practice', state.practiceStats, activeBucket === 'practice');
+        renderSavedDistributions();
       }
 
       function buildShareText() {
@@ -10591,7 +11714,8 @@
           modalScoring.classList.contains('open') ||
           modalSettings.classList.contains('open') ||
           modalConfirm.classList.contains('open') ||
-          modalCustomWord.classList.contains('open')
+          modalCustomWord.classList.contains('open') ||
+          modalAutoSetup.classList.contains('open')
         );
       }
 
@@ -10603,6 +11727,7 @@
         modalSettings.classList.remove('open');
         modalConfirm.classList.remove('open');
         modalCustomWord.classList.remove('open');
+        modalAutoSetup.classList.remove('open');
         confirmCallback = null;
       }
 
@@ -10626,8 +11751,44 @@
       btnAuto.addEventListener('click', () => {
         btnAuto.blur();
         closePlayModeMenu();
-        setAutoPlay(!autoPlayActive);
+        if (autoPlayActive) {
+          setAutoPlay(false);
+        } else {
+          openAutoSetupModal();
+        }
       });
+      autoWord1InputEl.addEventListener('input', validateAutoSetupInputs);
+      autoWord2InputEl.addEventListener('input', validateAutoSetupInputs);
+      btnAutoClear.addEventListener('click', () => {
+        autoWord1InputEl.value = '';
+        autoWord2InputEl.value = '';
+        validateAutoSetupInputs();
+        autoWord1InputEl.focus();
+      });
+      btnAutoStartBot.addEventListener('click', () => {
+        btnAutoStartBot.blur();
+        setAutoPlay(true, false, []);
+      });
+      autoSetupFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const validOpeners = validateAutoSetupInputs();
+        if (validOpeners !== null) {
+          setAutoPlay(true, false, validOpeners);
+        }
+      });
+      saveDistBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.blur();
+          saveDistributionSnapshot(btn.dataset.saveDist);
+        });
+      });
+      if (btnSavedDistToggle && savedDistDrawerEl) {
+        btnSavedDistToggle.addEventListener('click', () => {
+          btnSavedDistToggle.blur();
+          const isOpen = savedDistDrawerEl.classList.toggle('open');
+          btnSavedDistToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
       btnNewGiveUp.addEventListener('click', () => {
         btnNewGiveUp.blur();
         closePlayModeMenu();
@@ -10916,7 +12077,7 @@
         btn.addEventListener('click', () => closeAllModals());
       });
 
-      [modalHelp, modalPostgame, modalStrategy, modalScoring, modalSettings, modalConfirm, modalCustomWord].forEach((overlay) => {
+      [modalHelp, modalPostgame, modalStrategy, modalScoring, modalSettings, modalConfirm, modalCustomWord, modalAutoSetup].forEach((overlay) => {
         overlay.addEventListener('click', (e) => {
           if (e.target === overlay) closeAllModals();
         });
@@ -11009,28 +12170,57 @@
         }
       });
 
+      function createEmptyStatsBucket() {
+        return {
+          played: 0,
+          won: 0,
+          currentStreak: 0,
+          maxStreak: 0,
+          distribution: [0, 0, 0, 0, 0, 0],
+          lastWinRow: null,
+          pairCounts: {},
+          word1Counts: {},
+        };
+      }
+
+      btnResetRanked.addEventListener('click', () => {
+        openConfirmModal(
+          'Reset Ranked Statistics?',
+          'This will clear only your Ranked games played, average guesses, streaks, and Ranked guess distribution. Practice stats and saved distributions will be kept.',
+          'Reset Ranked',
+          () => {
+            state.stats = createEmptyStatsBucket();
+            saveState();
+            renderAllStatsViews();
+            showToast('Ranked statistics reset', 1200);
+          }
+        );
+      });
+
+      btnResetPractice.addEventListener('click', () => {
+        openConfirmModal(
+          'Reset Practice Statistics?',
+          'This will clear only your Practice games played, average guesses, streaks, and Practice guess distribution. Ranked stats and saved distributions will be kept.',
+          'Reset Practice',
+          () => {
+            state.practiceStats = createEmptyStatsBucket();
+            saveState();
+            renderAllStatsViews();
+            showToast('Practice statistics reset', 1200);
+          }
+        );
+      });
+
       btnResetStats.addEventListener('click', () => {
         openConfirmModal(
-          'Reset Statistics?',
-          'This will permanently clear your games played, win %, streaks, guess distribution, pair scores, and recent word history.',
-          'Reset',
+          'Reset All Statistics?',
+          'This will permanently clear Ranked & Practice stats, saved distributions, pair scores, 3rd-word stats, and recent word history.',
+          'Reset All',
           () => {
-            state.stats = {
-              played: 0,
-              won: 0,
-              currentStreak: 0,
-              maxStreak: 0,
-              distribution: [0, 0, 0, 0, 0, 0],
-              lastWinRow: null,
-            };
-            state.practiceStats = {
-              played: 0,
-              won: 0,
-              currentStreak: 0,
-              maxStreak: 0,
-              distribution: [0, 0, 0, 0, 0, 0],
-              lastWinRow: null,
-            };
+            state.stats = createEmptyStatsBucket();
+            state.practiceStats = createEmptyStatsBucket();
+            state.savedDistributions = [];
+            state.nextSavedDistId = 1;
             state.history = [];
             state.pairStats = {};
             lastPlayedPairKey = null;
@@ -11038,7 +12228,7 @@
             renderAllStatsViews();
             renderHistoryViews();
             buildStartingPairsList();
-            showToast('Statistics reset', 1200);
+            showToast('All statistics reset', 1200);
           }
         );
       });
@@ -11097,11 +12287,11 @@
       window.addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-        // Do not hijack typing when the user is typing in an input (Dictionary search or Custom Word modal)
+        // Do not hijack typing when the user is typing in an input (Dictionary search, Custom Word, or Auto Setup modal)
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
           if (e.key === 'Escape') {
-            if (modalCustomWord.classList.contains('open')) {
+            if (modalCustomWord.classList.contains('open') || modalAutoSetup.classList.contains('open')) {
               e.preventDefault();
               closeAllModals();
             } else {
@@ -11129,7 +12319,7 @@
           return;
         }
 
-        if (modalCustomWord.classList.contains('open')) {
+        if (modalCustomWord.classList.contains('open') || modalAutoSetup.classList.contains('open')) {
           return;
         }
 
@@ -11148,7 +12338,8 @@
             !modalStrategy.classList.contains('open') &&
             !modalScoring.classList.contains('open') &&
             !modalSettings.classList.contains('open') &&
-            !modalCustomWord.classList.contains('open')
+            !modalCustomWord.classList.contains('open') &&
+            !modalAutoSetup.classList.contains('open')
           ) {
             e.preventDefault();
             startNextWord(false);
